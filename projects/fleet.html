@@ -10,7 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
 </head>
-<body>
+<body class="sub" data-view="streets">
+
+<canvas id="scene" aria-hidden="true"></canvas>
 
 <header class="nav">
   <div class="wrap">
@@ -132,6 +134,8 @@
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../scene.js"></script>
 <script src="../script.js"></script>
 </body>
 </html>

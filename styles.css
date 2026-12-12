@@ -268,3 +268,40 @@ footer a:hover{color:var(--text)}
 @media(max-width:640px){.hud{right:16px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){#scene{opacity:1}}
 .hud{transition:opacity .3s}
+
+/* ---------- Location label, Explore button and free-look controls ---------- */
+.hud{gap:10px;padding:6px 6px 6px 14px;transition:opacity .3s,transform .3s}
+.hud.lift{transform:translateY(-72px)}
+.hud-btn,.explore-ui button{font:500 12px/1 var(--mono);color:var(--text);background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.45);border-radius:999px;padding:0 14px;min-height:34px;transition:background .15s,border-color .15s}
+.hud-btn:hover,.explore-ui button:hover{background:rgba(56,189,248,.28);border-color:var(--acc)}
+.explore-ui{position:fixed;inset:0;z-index:30;display:none;pointer-events:none;font:500 12.5px/1.5 var(--mono);color:var(--mut)}
+.explore-ui>*{position:absolute;pointer-events:auto}
+.explore-ui button{min-height:44px;padding:0 18px;background:rgba(8,12,20,.66);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.x-top{top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none!important}
+.x-top>*{pointer-events:auto}
+.x-title{padding:10px 16px;border-radius:999px;background:rgba(8,12,20,.66);border:1px solid rgba(148,163,184,.16);color:var(--acc)}
+.x-jump{left:20px;bottom:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.x-jump span{padding-right:4px;text-shadow:0 1px 10px #000}
+.x-move{right:20px;bottom:20px;display:flex;gap:8px}
+.x-hint{left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);text-align:center;padding:10px 16px;border-radius:12px;background:rgba(8,12,20,.6);border:1px solid rgba(148,163,184,.14);pointer-events:none!important}
+body.exploring{overflow:hidden}
+body.exploring .explore-ui{display:block}
+body.exploring main,body.exploring footer,body.exploring .nav,body.exploring .hud,body.exploring .progress{opacity:0;pointer-events:none;transition:opacity .35s}
+body.exploring #scene{cursor:grab;touch-action:none}
+body.exploring #scene:active{cursor:grabbing}
+main,footer,.nav{transition:opacity .35s}
+@media(hover:hover) and (pointer:fine){.x-move{display:none}}
+@media(max-width:640px){.x-hint{display:none}.x-jump span{display:none}.x-jump{bottom:76px}}
+
+/* ---------- Inner pages: the same world sits behind the content ---------- */
+.sub{background:linear-gradient(#04060b,#0a1322 55%,#0B0F17)}
+.sub .nav{background:rgba(8,12,20,.6)}
+.sub main,.sub footer{position:relative;z-index:1}
+.sub .hero::before,.sub .hero::after{display:none}
+.sub .hero{min-height:78vh;display:flex;align-items:center;overflow:visible}
+.sub .hero>.wrap{width:100%}
+.sub .hero h1,.sub .hero .lede,.sub .hero .prose p{text-shadow:0 2px 28px rgba(4,6,11,.9)}
+.sub .hero .lede{color:#cbd5e1}
+.sub main section:not(.hero){background:rgba(9,13,21,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sub .meta div{background:rgba(17,24,39,.78)}
+.sub footer{background:rgba(8,12,20,.86)}

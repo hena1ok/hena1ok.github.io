@@ -288,19 +288,51 @@
     flies.place(0);
   }
 
-  // ---- Camera journey, driven by scroll
-  const keys = [
-    { p: 0,    pos: [0, 3.2, 86],     look: [0, 3.8, 20] },      // deep in the forest
-    { p: 0.25, pos: [0, 3.2, 46],     look: [0, 3.2, -20] },     // along the path
-    { p: 0.46, pos: [0, 3.4, -9],     look: [0, -14, -230] },    // out onto the point, city ahead
-    { p: 0.6,  pos: [0, 6, -33],      look: [0, -112, -78] },     // at the tip, leaning over the drop
-    { p: 0.78, pos: [125, 34, -235], look: [-42, -52, 0] },    // off the edge, turned back to the cliff
-    { p: 1,    pos: [24, -78, -300],  look: [0, -114, -520] }    // gliding down over the city
-  ];
-  const places = [[0.14, 'In the forest'], [0.38, 'On the path'], [0.55, 'At the cliff edge'], [0.68, 'Looking down at the city'], [0.89, 'Off the edge'], [2, 'Over the city']];
-  const placeEl = document.getElementById('place');
+  // ---- Camera routes. The home page walks the whole journey; other pages hold one view that drifts with scroll.
+  const VIEWS = {
+    journey: [
+      { p: 0,    pos: [0, 3.2, 86],     look: [0, 3.8, 20] },      // deep in the forest
+      { p: 0.25, pos: [0, 3.2, 46],     look: [0, 3.2, -20] },     // along the path
+      { p: 0.46, pos: [0, 3.4, -9],     look: [0, -14, -230] },    // out onto the point, city ahead
+      { p: 0.6,  pos: [0, 6, -33],      look: [0, -112, -78] },    // past the tip, looking down the drop
+      { p: 0.78, pos: [125, 34, -235],  look: [-42, -52, 0] },     // off the edge, turned back to the cliff
+      { p: 1,    pos: [24, -78, -300],  look: [0, -114, -520] }    // gliding down over the city
+    ],
+    forest: [ { p: 0, pos: [0, 3.2, 64],      look: [0, 3.8, 0] },      { p: 1, pos: [0, 3.3, 30],      look: [0, 3, -40] } ],
+    streets: [{ p: 0, pos: [46, -66, -196],   look: [0, -118, -430] },  { p: 1, pos: [18, -94, -300],   look: [0, -118, -480] } ],
+    skyline: [{ p: 0, pos: [-175, -52, -235], look: [40, -98, -440] },  { p: 1, pos: [-125, -80, -325], look: [60, -106, -470] } ],
+    cliff:   [{ p: 0, pos: [125, 34, -235],   look: [-42, -52, 0] },    { p: 1, pos: [96, 6, -196],     look: [-44, -62, 0] } ]
+  };
+  const view = document.body.dataset.view || 'journey';
+  const keys = VIEWS[view] || VIEWS.journey;
+  const places = view === 'journey'
+    ? [[0.14, 'In the forest'], [0.38, 'On the path'], [0.55, 'At the cliff edge'], [0.68, 'Looking down at the city'], [0.89, 'Off the edge'], [2, 'Over the city']]
+    : [[2, { forest: 'In the forest', streets: 'Over the streets', skyline: 'Facing the skyline', cliff: 'Below the cliff' }[view] || 'In the world']];
+
+  // ---- Small heads-up label with the Explore button
+  let hud = document.querySelector('.hud');
+  if (!hud) {
+    hud = document.createElement('div'); hud.className = 'hud';
+    hud.innerHTML = '<i></i><span id="place"></span>';
+    document.body.appendChild(hud);
+  }
+  hud.removeAttribute('aria-hidden');
+  const placeEl = hud.querySelector('#place');
+  const exploreBtn = document.createElement('button');
+  exploreBtn.type = 'button'; exploreBtn.className = 'hud-btn'; exploreBtn.textContent = 'Explore freely';
+  hud.appendChild(exploreBtn);
+
+  const ui = document.createElement('div');
+  ui.className = 'explore-ui';
+  ui.innerHTML =
+    '<div class="x-top"><span class="x-title">Free look</span><button type="button" class="x-exit">Exit ✕</button></div>' +
+    '<div class="x-jump"><span>Jump to</span><button type="button" data-j="forest">Forest</button><button type="button" data-j="edge">Cliff edge</button><button type="button" data-j="city">City</button></div>' +
+    '<div class="x-move"><button type="button" data-m="1">▲ Fly forward</button><button type="button" data-m="-1">▼ Back</button></div>' +
+    '<p class="x-hint">Drag to look around · W A S D or arrow keys to fly · Q / E to go down / up · Shift to go faster · Esc to exit</p>';
+  document.body.appendChild(ui);
+
   const ease = t => t * t * (3 - 2 * t);
-  const tPos = new T.Vector3(), tLook = new T.Vector3(), cPos = new T.Vector3(), cLook = new T.Vector3();
+  const tPos = new T.Vector3(), tLook = new T.Vector3(), cPos = new T.Vector3(), cLook = new T.Vector3(), dir = new T.Vector3();
   let mx = 0, my = 0, started = false;
 
   const aim = () => {
@@ -314,8 +346,76 @@
     tPos.x += pathX(tPos.z) * inForest;
     tLook.x += pathX(tPos.z - 25) * inForest + mx * 7;
     tLook.y -= my * 4;
-    if (placeEl) { placeEl.parentElement.style.opacity = p > 0.965 ? 0 : 1; const label = places.find(q => p < q[0])[1]; if (placeEl.textContent !== label) placeEl.textContent = label; }
+    const label = places.find(q => p < q[0])[1];
+    if (placeEl.textContent !== label) placeEl.textContent = label;
+    hud.classList.toggle('lift', p > 0.965);   // keep clear of the footer at the very end
   };
+
+  // ---- Free look: the visitor takes the camera
+  let exploring = false, yaw = 0, pitch = 0, dragging = false, px = 0, py = 0, hold = 0;
+  const held = new Set();
+  const ground = (x, z) => (z > edgeZ(x) - 2 ? 0 : CITY_Y);
+  const setDir = () => dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  const enter = () => {
+    exploring = true;
+    dir.copy(cLook).sub(cPos).normalize();
+    yaw = Math.atan2(dir.x, -dir.z); pitch = Math.asin(Math.max(-1, Math.min(1, dir.y)));
+    document.body.classList.add('exploring');
+    placeEl.textContent = 'Free look';
+  };
+  const leave = () => {
+    exploring = false; dragging = false; hold = 0; held.clear();
+    document.body.classList.remove('exploring');
+  };
+  const jumps = { forest: [0, 3.2, 60, 0, 0], edge: [0, 4.2, -25, 0, -0.22], city: [0, -52, -230, 0, -0.32] };
+  exploreBtn.addEventListener('click', enter);
+  ui.querySelector('.x-exit').addEventListener('click', leave);
+  ui.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => {
+    const j = jumps[b.dataset.j]; cPos.set(j[0], j[1], j[2]); yaw = j[3]; pitch = j[4];
+  }));
+  ui.querySelectorAll('[data-m]').forEach(b => {
+    const on = e => { e.preventDefault(); hold = +b.dataset.m; }, off = () => { hold = 0; };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off);
+    b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+  });
+  canvas.addEventListener('pointerdown', e => {
+    if (!exploring) return;
+    dragging = true; px = e.clientX; py = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!exploring || !dragging) return;
+    yaw -= (e.clientX - px) * 0.0042; pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - py) * 0.0042));
+    px = e.clientX; py = e.clientY;
+  });
+  const drop = () => { dragging = false; };
+  canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+  canvas.addEventListener('wheel', e => {
+    if (!exploring) return;
+    e.preventDefault(); setDir(); cPos.addScaledVector(dir, -e.deltaY * 0.12);
+  }, { passive: false });
+  const MOVE = ['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift'];
+  addEventListener('keydown', e => {
+    if (!exploring) return;
+    const k = e.key.toLowerCase();
+    if (k === 'escape') { leave(); return; }
+    if (MOVE.includes(k)) { held.add(k); if (k !== 'shift') e.preventDefault(); }
+  });
+  addEventListener('keyup', e => held.delete(e.key.toLowerCase()));
+  addEventListener('blur', () => held.clear());
+  const fly = dt => {
+    setDir();
+    const sp = 36 * (held.has('shift') ? 3 : 1) * dt;
+    const f = (held.has('w') || held.has('arrowup') ? 1 : 0) - (held.has('s') || held.has('arrowdown') ? 1 : 0) + hold;
+    const r = (held.has('d') || held.has('arrowright') ? 1 : 0) - (held.has('a') || held.has('arrowleft') ? 1 : 0);
+    const u = (held.has('e') || held.has(' ') ? 1 : 0) - (held.has('q') ? 1 : 0);
+    cPos.addScaledVector(dir, f * sp);
+    cPos.x += Math.cos(yaw) * r * sp; cPos.z += Math.sin(yaw) * r * sp; cPos.y += u * sp;
+    cPos.x = Math.max(-440, Math.min(440, cPos.x)); cPos.z = Math.max(-860, Math.min(300, cPos.z));
+    cPos.y = Math.max(ground(cPos.x, cPos.z) + 2.4, Math.min(280, cPos.y));
+    cLook.copy(cPos).addScaledVector(dir, 10);
+  };
+
   const draw = () => {
     camera.position.copy(cPos); camera.lookAt(cLook);
     heaven.position.copy(cPos);
@@ -328,28 +428,27 @@
     camera.fov = camera.aspect < 0.8 ? 70 : 55;
     camera.updateProjectionMatrix();
   };
-  addEventListener('resize', () => { resize(); if (calm) { aim(); cPos.copy(tPos); cLook.copy(tLook); draw(); } });
+  addEventListener('resize', resize);
   resize(); aim(); cPos.copy(tPos); cLook.copy(tLook);
-
-  if (calm) {
-    // No continuous animation: the view still follows the scroll position, one frame at a time
-    addEventListener('scroll', () => { aim(); cPos.copy(tPos); cLook.copy(tLook); draw(); }, { passive: true });
-    draw();
-    return;
-  }
-
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
+
   const clock = new T.Clock();
   let last = 0;
   const tick = () => {
     const time = clock.getElapsedTime(), dt = Math.min(0.1, time - last); last = time;
-    aim();
-    const k = 1 - Math.exp(-dt * 4.2);
-    cPos.lerp(tPos, k); cLook.lerp(tLook, k);
-    cPos.y += Math.sin(time * 0.8) * 0.004;
-    cars.place(time); flies.place(time);
-    fall.offset.y = (time * 0.55) % 1;
-    mist.forEach(m => { m.position.x += m.userData.v * dt; if (m.position.x > 420) m.position.x = -420; if (m.position.x < -420) m.position.x = 420; });
+    if (exploring) fly(dt);
+    else {
+      aim();
+      // reduced motion: follow the scroll position directly, with no easing or idle sway
+      const k = calm ? 1 : 1 - Math.exp(-dt * 4.2);
+      cPos.lerp(tPos, k); cLook.lerp(tLook, k);
+      if (!calm) cPos.y += Math.sin(time * 0.8) * 0.004;
+    }
+    if (!calm) {
+      cars.place(time); flies.place(time);
+      fall.offset.y = (time * 0.55) % 1;
+      mist.forEach(m => { m.position.x += m.userData.v * dt; if (m.position.x > 420) m.position.x = -420; if (m.position.x < -420) m.position.x = 420; });
+    }
     draw();
     requestAnimationFrame(tick);
   };
