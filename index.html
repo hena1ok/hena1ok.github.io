@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Henok Yizelkal portfolio</title>
+<meta name="claude:search" content="A personal portfolio website for a full-stack software engineer, with an about section, experience, three short case studies, other projects, skills, education and contact links. It is a minimal, text-first two-column page in neutral black and white with one blue accent: a fixed sidebar with name and navigation, and scrolling content beside it. Also known as a developer portfolio, personal site or online CV.">
+<meta name="description" content="Henok Yizelkal, full-stack software engineer building production fleet-management and event-transport platforms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0d);--ink:light-dark(#111113,#ededee);--mut:light-dark(#5b5b63,#a0a0a8);--line:light-dark(#e6e6e9,#242428);--soft:light-dark(#f5f5f6,#161618);--acc:light-dark(#1a4fd6,#8fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:32px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:3px}
+h1,h2,h3,p,ul{margin:0}
+.page{max-width:1120px;margin:0 auto;padding:0 max(24px,5vw);display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(40px,7vw,96px)}
+/* sidebar */
+aside{position:sticky;top:0;height:100vh;padding:88px 0 48px;display:flex;flex-direction:column}
+h1{font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.025em}
+.role{font-size:17px;font-weight:500;margin-top:10px}
+.tag{color:var(--mut);margin-top:14px;max-width:30ch}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:18px}
+.status i{width:7px;height:7px;border-radius:50%;background:#2fb26a;flex:none}
+aside nav{margin-top:48px;display:grid;gap:2px}
+aside nav a{display:flex;align-items:center;gap:12px;padding:7px 0;color:var(--mut);text-decoration:none;font-size:14px;font-weight:500}
+aside nav a::before{content:"";width:24px;height:1px;background:currentColor;transition:width .15s}
+aside nav a:hover,aside nav a.on{color:var(--ink)}
+aside nav a.on::before,aside nav a:hover::before{width:48px}
+.links{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px}
+.links a{color:var(--mut);padding:6px 0}
+.links a:hover{color:var(--ink)}
+/* main */
+main{padding:88px 0 64px}
+section{padding-bottom:80px}
+h2{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.about p{margin-bottom:16px;max-width:64ch}
+.about p:first-child{font-size:20px;line-height:1.5;letter-spacing:-.01em}
+.about .rest{color:var(--mut)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.facts b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.facts span{font-size:14px;color:var(--mut)}
+/* rows */
+.row{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:8px 24px;padding:20px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.when{font-size:14px;color:var(--mut);padding-top:2px}
+h3{font-size:16px;font-weight:600;line-height:1.45}
+h3 span{color:var(--mut);font-weight:400}
+.row p,.row li{color:var(--mut);font-size:15px}
+.row p{margin-top:6px}
+.row ul{margin-top:10px;padding-left:18px;display:grid;gap:7px}
+.tech{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tech span{font-size:13px;color:var(--mut);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+/* case studies */
+.case{border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px;background:var(--soft)}
+.case h3{font-size:18px;letter-spacing:-.01em}
+.case .ctx{font-size:14px;color:var(--mut);margin-top:2px}
+.case dl{margin:18px 0 0;display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr);gap:10px 20px;font-size:15px}
+.case dt{color:var(--mut);font-size:14px;padding-top:1px}
+.case dd{margin:0}
+/* project list */
+.proj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:16px 0;border-top:1px solid var(--line)}
+.proj:first-of-type{border-top:0;padding-top:0}
+.proj p{color:var(--mut);font-size:15px;grid-column:1}
+.proj small{color:var(--mut);font-size:13px;grid-column:1}
+.proj .go{grid-column:2;grid-row:1;font-size:14px;color:var(--acc);white-space:nowrap;text-decoration:none}
+.proj .go:hover{text-decoration:underline}
+.grp{font-size:14px;font-weight:500;margin:32px 0 16px}
+.grp:first-of-type{margin-top:0}
+/* skills */
+.sk{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:4px 24px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.sk:first-of-type{border-top:0;padding-top:0}
+.sk dt{color:var(--mut);font-size:14px}
+.sk dd{margin:0}
+dl.skills{margin:0}
+/* contact */
+.contact p{font-size:20px;line-height:1.5;letter-spacing:-.01em;max-width:52ch}
+.contact .mail{display:inline-block;margin-top:20px;font-size:17px;font-weight:500;color:var(--acc);overflow-wrap:anywhere}
+.contact .more{margin-top:12px;font-size:15px;color:var(--mut);display:flex;gap:20px;flex-wrap:wrap}
+footer{font-size:13px;color:var(--mut);padding-top:24px;border-top:1px solid var(--line)}
+@media(max-width:860px){
+ .page{grid-template-columns:minmax(0,1fr);gap:0}
+ aside{position:static;height:auto;padding:56px 0 40px}
+ aside nav{display:none}
+ .links{margin-top:24px}
+ main{padding-top:8px}
+ section{padding-bottom:56px}
+}
+@media(max-width:560px){
+ .row,.sk{grid-template-columns:minmax(0,1fr)}
+ .case dl{grid-template-columns:minmax(0,1fr);gap:2px}
+ .case dd{margin-bottom:10px}
+ .facts b{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<aside>
+ <h1>Henok Yizelkal</h1>
+ <p class="role">Full-stack software engineer</p>
+ <p class="tag">I build and run production systems end to end, from the database to the app in the driver's hand.</p>
+ <p class="status"><i></i>Open to new roles · Addis Ababa</p>
+ <nav id="nav">
+  <a href="#about">About</a>
+  <a href="#experience">Experience</a>
+  <a href="#work">Selected work</a>
+  <a href="#projects">Other projects</a>
+  <a href="#skills">Skills</a>
+  <a href="#education">Education</a>
+  <a href="#contact">Contact</a>
+ </nav>
+ <div class="links">
+  <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn</a>
+  <a href="mailto:henyize@outlook.com">Email</a>
+ </div>
+</aside>
+
+<main>
+ <section id="about" class="about">
+  <h2>About</h2>
+  <p>I'm a full-stack engineer working across web, mobile, backend, data and infrastructure. Most recently, at Lemat Technology, I built fleet-management and event-transport platforms used by enterprise fleets and large international conferences.</p>
+  <p class="rest">My work covers multi-tenant SaaS, real-time GPS telemetry, fuel analytics, React Native apps, and CI/CD on self-hosted Linux and Kubernetes. I graduated with distinction in Software Engineering from HiLCoE in 2025, and I speak English and Amharic.</p>
+  <div class="facts">
+   <div><b>90</b><span>buses scheduled on one event timetable</span></div>
+   <div><b>160+</b><span>hotels served across 25 routes</span></div>
+   <div><b>3</b><span>mobile apps shipped: Driver, Manager, Delegate</span></div>
+  </div>
+ </section>
+
+ <section id="experience">
+  <h2>Experience</h2>
+  <div class="row">
+   <div class="when">Oct 2025 – Dec 2026</div>
+   <div>
+    <h3>Software Engineer <span>· Lemat Technology</span></h3>
+    <ul>
+     <li>Built and operated the fleet platform, a multi-tenant fleet-management SaaS for enterprise clients: live GPS tracking, trips, fuel, maintenance, driver scoring and approval workflows.</li>
+     <li>Built an event-transport platform for large international conferences, with live dispatch and partner-API integration.</li>
+     <li>Shipped React Native Driver, Manager and Delegate apps with turn-by-turn navigation, push-to-talk and in-app updates, released through signed Jenkins pipelines.</li>
+     <li>Migrated backends from Supabase edge functions to NestJS, and ran CI/CD, Docker and k3s Kubernetes deployments on self-hosted servers.</li>
+    </ul>
+    <div class="tech"><span>TypeScript</span><span>React</span><span>React Native</span><span>NestJS</span><span>PostgreSQL</span><span>Docker</span><span>k3s</span><span>Jenkins</span></div>
+   </div>
+  </div>
+  <div class="row">
+   <div class="when">Internship</div>
+   <div>
+    <h3>Software Engineering Intern <span>· Guba Technology</span></h3>
+    <p>Delivered and deployed full-stack applications.</p>
+    <div class="tech"><span>Next.js</span><span>NestJS</span><span>PostgreSQL</span></div>
+   </div>
+  </div>
+  <div class="row">
+   <div class="when">Internship</div>
+   <div>
+    <h3>Intern <span>· Ministry of Innovation and Technology</span></h3>
+    <p>Worked on government digital platforms.</p>
+   </div>
+  </div>
+ </section>
+
+ <section id="work">
+  <h2>Selected work</h2>
+  <article class="case">
+   <h3>Multi-organisation model for a fleet SaaS</h3>
+   <p class="ctx">the fleet platform · Lemat Technology</p>
+   <dl>
+    <dt>Problem</dt><dd>One platform had to serve many enterprise fleets, each needing its own modules, branding and strictly separated data.</dd>
+    <dt>What I built</dt><dd>Tenant memberships, an organisation switcher, and per-tenant modules and branding.</dd>
+    <dt>Key decision</dt><dd>Isolation was enforced in the database with PostgreSQL Row-Level Security, so it did not depend on every query in application code getting it right.</dd>
+   </dl>
+   <div class="tech"><span>PostgreSQL RLS</span><span>NestJS</span><span>React</span></div>
+  </article>
+  <article class="case">
+   <h3>Fuel-control engine and fuel ledger</h3>
+   <p class="ctx">the fleet platform · Lemat Technology</p>
+   <dl>
+    <dt>Problem</dt><dd>Four separate fuel calculations in the system gave conflicting answers.</dd>
+    <dt>What I built</dt><dd>An engine for CAN-bus fuel sensors that handled calibration and detected refuels and drains, feeding a single fuel ledger.</dd>
+    <dt>Result</dt><dd>The ledger replaced all four calculations with one source of truth for fuel.</dd>
+   </dl>
+   <div class="tech"><span>CAN-bus sensors</span><span>Telemetry</span><span>PostgreSQL</span></div>
+  </article>
+  <article class="case">
+   <h3>Event transport for international conferences</h3>
+   <p class="ctx">Lemat Technology</p>
+   <dl>
+    <dt>Problem</dt><dd>Moving conference delegates between venues and 160+ hotels on a fixed timetable, with dispatchers needing a live picture.</dd>
+    <dt>What I built</dt><dd>A platform for delegate shuttles covering a 90-bus timetable and 25 routes, with live dispatch and partner-API integration.</dd>
+    <dt>Delivery</dt><dd>Driver, Manager and Delegate mobile apps with turn-by-turn navigation and push-to-talk.</dd>
+   </dl>
+   <div class="tech"><span>React Native</span><span>NestJS</span><span>Live GPS</span></div>
+  </article>
+ </section>
+
+ <section id="projects">
+  <h2>Other projects</h2>
+  <p class="grp">Professional</p>
+  <div id="pro"></div>
+  <p class="grp">Academic and personal</p>
+  <div id="per"></div>
+ </section>
+
+ <section id="skills">
+  <h2>Skills</h2>
+  <dl class="skills" id="sk"></dl>
+ </section>
+
+ <section id="education">
+  <h2>Education and certifications</h2>
+  <div class="row">
+   <div class="when">2025</div>
+   <div><h3>BSc in Software Engineering, with Distinction</h3><p>HiLCoE School of Computer Science and Technology</p></div>
+  </div>
+  <div class="row">
+   <div class="when">Dec 2026</div>
+   <div><h3>Introduction to Cybersecurity</h3><p>Cisco Networking Academy</p></div>
+  </div>
+  <div class="row">
+   <div class="when">Certificate</div>
+   <div><h3>Python for Everybody</h3><p>University of Michigan, via Coursera</p></div>
+  </div>
+ </section>
+
+ <section id="contact" class="contact">
+  <h2>Contact</h2>
+  <p>I'm open to collaboration and to roles with high-impact software teams.</p>
+  <a class="mail" href="mailto:henyize@outlook.com">henyize@outlook.com</a>
+  <div class="more">
+   <a href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn</a>
+   <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+  </div>
+ </section>
+
+ <footer>© <span id="yr">2026</span> Henok Yizelkal · Addis Ababa, Ethiopia</footer>
+</main>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const proj=p=>`<div class="proj"><h3>${esc(p.n)}</h3>${p.u?`<a class="go" href="${p.u}" target="_blank" rel="noopener">Source ↗</a>`:''}<p>${esc(p.d)}</p>${p.s?`<small>${esc(p.s)}</small>`:''}</div>`;
+const pro=[
+ {n:'Intelligent Transport System',d:'Platform design and build for a large urban public-transport programme, including fare collection and a control room.'},
+ {n:'Emergency-services fleet app',d:'Fleet application for a city fire service, with Android builds.'},
+ {n:'Queue management system',d:'Multi-tenant queues, a hash-chained audit trail and a full admin-portal redesign.',s:'.NET 8 · React · MUI'},
+ {n:'Organisation website',d:'Non-profit site with an admin back office, migrated from WordPress and self-hosted.',s:'Next.js · Node.js · PM2'}
+];
+const per=[
+ {n:'Student verification and exam attendance',d:'Face-recognition attendance system. Private repository.',s:'Spring Boot · React · PostgreSQL · OpenCV · Dlib'},
+ {n:'Exhibition and intern management system',d:'Screen management, multilingual i18n, and an LLM chatbot with speech-to-text and text-to-speech.',s:'React · NestJS · Python'},
+ {n:'Online bank management system',d:'Role-based banking app for customers, tellers and admins, with automated unit and browser tests.',s:'Spring Boot · Spring Security · MySQL · JUnit · Selenium',u:'https://github.com/hena1ok/OBMS'},
+ {n:'PacMan Perceptron',d:'Pac-Man agent driven by a perceptron model.',s:'Python · NumPy · Pygame',u:'https://github.com/hena1ok/PacMan_Perceptron'},
+ {n:'Food and beverage delivery system',d:'Desktop app for restaurant menus, orders, payments and receipts.',s:'C# · Windows Forms · Entity Framework · SQL Server',u:'https://github.com/hena1ok/FBDS'},
+ {n:'Library management system',d:'Team-built desktop app for managing, searching and sorting library records.',s:'C# · Entity Framework · SQL Server',u:'https://github.com/hena1ok/LibraryMangementSystem'},
+ {n:'Cinema booking system',d:'Web app for movie schedules and seat booking, with user and admin areas.',s:'PHP · JavaScript · MySQL',u:'https://github.com/hena1ok/Cinema-Booking-System'}
+];
+document.getElementById('pro').innerHTML=pro.map(proj).join('');
+document.getElementById('per').innerHTML=per.map(proj).join('');
+const skills=[
+ ['Languages','TypeScript, JavaScript, Java, Python, C#, SQL, Bash'],
+ ['Frontend','React, Next.js, Vite, Tailwind CSS, MUI, React Query, MapLibre GL'],
+ ['Mobile','React Native, Expo, Android'],
+ ['Backend','NestJS, Node.js, Spring Boot, .NET 8, REST APIs, WebSockets'],
+ ['Data','PostgreSQL, Supabase, TimescaleDB, MySQL'],
+ ['Infrastructure','Docker, Kubernetes (k3s), Jenkins, GitHub Actions, Nginx, Linux, PM2'],
+ ['Testing','Vitest, Playwright, JUnit, Mockito, Selenium'],
+ ['Telematics','Traccar, Teltonika and Queclink devices, CAN-bus fuel sensors, geofencing'],
+ ['AI','LLM chatbots, speech-to-text and text-to-speech, OpenCV, Dlib']
+];
+document.getElementById('sk').innerHTML=skills.map(([k,v])=>`<div class="sk"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+document.getElementById('yr').textContent=new Date().getFullYear();
+const links=[...document.querySelectorAll('#nav a')];
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id))},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('main section').forEach(s=>spy.observe(s));
+}
+</script>
+</body>
+</html>
