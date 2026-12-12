@@ -40,11 +40,16 @@
       <div class="rise">
         <p class="badge"><i></i>Open to Full-Time &amp; Contract Roles · Addis Ababa / Remote Worldwide</p>
         <h1>Henok Yizelkal <span class="role">Full-Stack Software Engineer</span></h1>
-        <p class="lede" style="margin-top:24px">I build production real-time systems, multi-tenant web platforms, and offline-first business software.</p>
+        <p class="lede" style="margin-top:24px">I design, build and run production systems end to end: live GPS fleet platforms, multi-tenant SaaS, and software that keeps working when the connection drops.</p>
         <div class="actions">
           <a class="btn primary" href="#work">Explore Case Studies <span class="ar">→</span></a>
           <a class="btn" href="#contact">Contact Me</a>
         </div>
+        <dl class="facts">
+          <div><dt>160+ hotels · 25 routes</dt><dd>served by an event-transport platform I built for international conferences</dd></div>
+          <div><dt>3 mobile apps</dt><dd>shipped for drivers, managers and delegates through signed release pipelines</dd></div>
+          <div><dt>4 → 1</dt><dd>conflicting fuel calculations replaced by a single fuel ledger</dd></div>
+        </dl>
         <p class="cue"><span></span>Scroll to walk to the edge</p>
       </div>
     </div>
@@ -56,9 +61,10 @@
         <p class="place">01 · On the path</p>
         <h2>How I work</h2>
         <ol class="ways">
-          <li><h3>Own the whole path</h3><p>I take a feature from database schema through API, web and mobile clients, to Docker and K3s deployment.</p></li>
-          <li><h3>Ship alongside QA</h3><p>I work closely with QA teams, so what reaches production has been tested by someone other than me.</p></li>
-          <li><h3>Put rules where they hold</h3><p>Where it matters, I enforce guarantees such as tenant isolation in the database, not only in application code.</p></li>
+          <li><h3>One engineer, schema to release</h3><p>On the fleet platform I owned the database design, the NestJS services, the web dashboard, the mobile apps and the k3s deployment.</p></li>
+          <li><h3>Guarantees live in the database</h3><p>Tenant isolation is enforced by PostgreSQL Row-Level Security, so one missed filter in application code cannot leak another customer's data.</p></li>
+          <li><h3>One source of truth</h3><p>When four fuel calculations disagreed, I replaced them with a single ledger instead of adding a fifth.</p></li>
+          <li><h3>Tested by someone else</h3><p>I write unit and browser tests and ship alongside a QA team, so a release doesn't rest on my own checking.</p></li>
         </ol>
         <a class="link" href="about.html">More about my background →</a>
       </div>
@@ -77,23 +83,23 @@
       </div>
       <div class="cards">
         <a class="card" href="projects/fleet.html">
-          <span class="num">01</span>
+          <span class="num">01 · Sole full-stack engineer</span>
           <h3>Real-Time Fleet Management Platform</h3>
-          <p>Live GPS telemetry from vehicle trackers, routing, simulation and a multi-tenant operations dashboard.</p>
+          <p>Multi-tenant SaaS for enterprise fleets: live GPS tracking, trips, fuel control from CAN-bus sensors, maintenance and driver scoring.</p>
           <ul class="tags"><li>Traccar</li><li>NestJS</li><li>PostgreSQL</li></ul>
           <span class="go">Read case study <span class="ar">→</span></span>
         </a>
         <a class="card" href="projects/ccaas.html">
-          <span class="num">02</span>
+          <span class="num">02 · Voice and analytics</span>
           <h3>Multi-Tenant Contact Center (CCaaS)</h3>
-          <p>SIP and WebRTC calling behind a multi-tenant control plane, with event-stream analytics and call recordings.</p>
+          <p>SIP and WebRTC calling behind a multi-tenant control plane, with every call event streamed into analytics and recordings kept in object storage.</p>
           <ul class="tags"><li>Kamailio</li><li>Kafka</li><li>ClickHouse</li></ul>
           <span class="go">Read case study <span class="ar">→</span></span>
         </a>
         <a class="card" href="projects/qms.html">
-          <span class="num">03</span>
+          <span class="num">03 · Offline-first</span>
           <h3>Offline-First Queue Management System</h3>
-          <p>Branch queueing that keeps working without a connection, then syncs safely when the link returns.</p>
+          <p>Branch queueing that keeps serving customers without a connection, syncs without conflicts when it returns, and keeps a hash-chained audit trail.</p>
           <ul class="tags"><li>.NET 8</li><li>React</li><li>SQLite</li></ul>
           <span class="go">Read case study <span class="ar">→</span></span>
         </a>
@@ -106,23 +112,48 @@
       <div class="head">
         <div>
           <p class="place">03 · Off the edge</p>
-          <h2>Core technical stack</h2>
+          <h2>What I build with, layer by layer</h2>
+          <p class="lede sm">Every layer of a production system, with something I shipped on each one.</p>
         </div>
       </div>
-      <div class="cols">
-        <div class="col">
-          <h3>Frontend &amp; Mobile</h3>
-          <ul><li>TypeScript</li><li>React</li><li>Next.js</li><li>React Native</li><li>Tailwind CSS</li></ul>
-        </div>
-        <div class="col">
-          <h3>Backend &amp; APIs</h3>
-          <ul><li>NestJS</li><li>Node.js</li><li>C# / .NET 8</li><li>Java / Spring Boot</li></ul>
-        </div>
-        <div class="col">
-          <h3>Data &amp; Infra</h3>
-          <ul><li>PostgreSQL</li><li>SQLite</li><li>ClickHouse</li><li>Kafka</li><li>Docker</li><li>K3s</li><li>Linux</li></ul>
-        </div>
-      </div>
+      <ol class="layers glass">
+        <li class="layer">
+          <div class="lname"><span>L1</span><h3>Web interface</h3></div>
+          <p>Operations dashboards with live maps, an organisation switcher and per-tenant branding.</p>
+          <ul class="tags"><li class="core">TypeScript</li><li class="core">React</li><li>Next.js</li><li>Tailwind CSS</li><li>MUI</li><li>MapLibre GL</li></ul>
+        </li>
+        <li class="layer">
+          <div class="lname"><span>L2</span><h3>Mobile</h3></div>
+          <p>Driver, Manager and Delegate apps with turn-by-turn navigation, push-to-talk and in-app updates.</p>
+          <ul class="tags"><li class="core">React Native</li><li>Expo</li><li>Android</li></ul>
+        </li>
+        <li class="layer">
+          <div class="lname"><span>L3</span><h3>Services &amp; APIs</h3></div>
+          <p>Moved backends from Supabase edge functions to NestJS services with REST and WebSocket APIs.</p>
+          <ul class="tags"><li class="core">NestJS</li><li class="core">Node.js</li><li>C# / .NET 8</li><li>Spring Boot</li><li>WebSockets</li></ul>
+        </li>
+        <li class="layer">
+          <div class="lname"><span>L4</span><h3>Real-time &amp; telematics</h3></div>
+          <p>A fuel-control engine for CAN-bus sensors: calibration, refuel detection and drain detection.</p>
+          <ul class="tags"><li class="core">Traccar</li><li>Teltonika</li><li>Queclink</li><li>Kafka</li><li>SIP / WebRTC</li></ul>
+        </li>
+        <li class="layer">
+          <div class="lname"><span>L5</span><h3>Data</h3></div>
+          <p>Tenant isolation by Row-Level Security, time-series telemetry and conflict-safe offline sync.</p>
+          <ul class="tags"><li class="core">PostgreSQL</li><li>TimescaleDB</li><li>ClickHouse</li><li>SQLite</li><li>MySQL</li></ul>
+        </li>
+        <li class="layer">
+          <div class="lname"><span>L6</span><h3>Delivery &amp; operations</h3></div>
+          <p>Signed release pipelines and k3s deployments on self-hosted Linux servers.</p>
+          <ul class="tags"><li class="core">Docker</li><li class="core">K3s</li><li>Jenkins</li><li>GitHub Actions</li><li>Nginx</li><li>Linux</li></ul>
+        </li>
+        <li class="layer">
+          <div class="lname"><span>L7</span><h3>Quality</h3></div>
+          <p>Unit and browser tests written with the feature, working alongside a QA team.</p>
+          <ul class="tags"><li class="core">Vitest</li><li>Playwright</li><li>JUnit</li><li>Selenium</li></ul>
+        </li>
+      </ol>
+      <p class="legend"><i></i>Highlighted tools are the ones I use most</p>
       <div class="split" style="margin-top:16px">
         <div>
           <h3>Open source &amp; GitHub</h3>

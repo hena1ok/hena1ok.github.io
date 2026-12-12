@@ -305,3 +305,32 @@ main,footer,.nav{transition:opacity .35s}
 .sub main section:not(.hero){background:rgba(9,13,21,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .sub .meta div{background:rgba(17,24,39,.78)}
 .sub footer{background:rgba(8,12,20,.86)}
+
+/* ---------- Hero facts ---------- */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:40px;max-width:820px;border:1px solid rgba(148,163,184,.16);border-radius:14px;background:rgba(8,12,20,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.facts div{padding:18px 20px;border-left:1px solid rgba(148,163,184,.14)}
+.facts div:first-child{border-left:0}
+.facts dt{font:600 19px/1.25 var(--sans, Inter, sans-serif);color:var(--text);letter-spacing:-.01em}
+.facts dd{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut)}
+.journey .chapter.first .cue{margin-top:36px}
+
+/* ---------- Skills as system layers ---------- */
+.layers{position:relative;list-style:none;margin:0;padding:8px 0;border-radius:16px;overflow:hidden}
+.layers::before{content:"";position:absolute;left:43px;top:34px;bottom:34px;width:1px;background:linear-gradient(rgba(56,189,248,.05),rgba(56,189,248,.5),rgba(56,189,248,.05))}
+.layers::after{content:"";position:absolute;left:40px;top:34px;width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px 3px rgba(56,189,248,.7);animation:descend 7s linear infinite}
+@keyframes descend{0%{top:34px;opacity:0}6%{opacity:1}94%{opacity:1}100%{top:calc(100% - 40px);opacity:0}}
+.layer{position:relative;display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.05fr);gap:8px 28px;align-items:center;padding:18px 28px 18px 24px;border-top:1px solid rgba(148,163,184,.1);transition:background .2s}
+.layer:first-child{border-top:0}
+.layer:hover{background:rgba(56,189,248,.06)}
+.lname{display:flex;align-items:center;gap:16px}
+.lname span{position:relative;z-index:1;flex:none;width:40px;height:26px;display:grid;place-items:center;border-radius:7px;font:500 11.5px/1 var(--mono);color:var(--acc);background:#0b1422;border:1px solid rgba(56,189,248,.35);transition:background .2s,color .2s}
+.layer:hover .lname span{background:var(--acc);color:#04121c}
+.lname h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.layer>p{font-size:14.5px;line-height:1.5;color:var(--mut)}
+.layer .tags{justify-content:flex-end}
+.tags li.core{color:var(--text);border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.1)}
+.legend{display:flex;align-items:center;gap:8px;margin:12px 4px 0;font:500 12px/1 var(--mono);color:var(--dim)}
+.legend i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.1)}
+@media(max-width:900px){.layer{grid-template-columns:1fr;padding:18px 20px 18px 24px}.layer>p,.layer .tags{padding-left:56px}.layer .tags{justify-content:flex-start}}
+@media(max-width:640px){.facts{grid-template-columns:1fr}.facts div{border-left:0;border-top:1px solid rgba(148,163,184,.14);padding:14px 18px}.facts div:first-child{border-top:0}}
+@media(prefers-reduced-motion:reduce){.layers::after{animation:none;opacity:0}}
