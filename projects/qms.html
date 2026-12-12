@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline-First Queue Management System — Henok Yizelkal</title>
+<meta name="description" content="Case study: an offline-first queue management system for branches with unreliable connectivity, built with C# / .NET 8, React and local SQLite persistence with conflict-safe sync.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Henok Yizelkal</a>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <nav id="menu" aria-label="Main">
+      <a href="../index.html#work" aria-current="page">Work</a>
+      <a href="../index.html#stack">Stack</a>
+      <a href="../about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill" href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="study">
+  <section class="hero">
+    <div class="wrap">
+      <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
+      <p class="eyebrow">Case study 03</p>
+      <h1>Offline-First Queue Management System</h1>
+      <p class="lede" style="margin-top:24px">A multi-tenant queueing system for customer-facing branches. It keeps serving customers when the connection drops, and syncs safely when it comes back.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Full-Stack Engineer</dd></div>
+        <div><dt>Scope</dt><dd>Backend, sync, admin portal</dd></div>
+        <div><dt>Users</dt><dd>Branch staff and administrators</dd></div>
+        <div><dt>Type</dt><dd>Offline-first business software</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Overview &amp; role</h2>
+      <div class="prose">
+        <p>I worked as a <strong>full-stack engineer</strong> on the system: the C# / .NET 8 backend, local persistence and sync, and a full redesign of the React admin portal.</p>
+        <p>The system runs queues for multiple organisations, and keeps a tamper-evident record of what happened in each one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>System problem</h2>
+      <div class="prose">
+        <p><strong>Branches have unreliable connectivity.</strong> A queue system that needs the server for every ticket stops the whole branch whenever the link drops, while customers are standing in line.</p>
+        <p><strong>Offline work creates conflicts.</strong> Once a branch can work without the server, its data has to be merged back later without losing or duplicating anything.</p>
+        <p><strong>Records must be trustworthy.</strong> Administrators need to rely on the history of who was served, when and by whom.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Architecture &amp; sync strategy</h2>
+      <figure class="diagram">
+        <div class="flow" role="img" aria-label="Sync flow: branch counters and kiosks use a React interface, served by a local .NET 8 service that writes to local SQLite. A conflict-safe sync step sends changes to the central .NET 8 API when the connection is available, which serves the React admin portal.">
+          <div class="node"><b>Branch screens</b><small>React</small></div>
+          <div class="arrow"></div>
+          <div class="node hl"><b>Branch service</b><small>C# / .NET 8</small></div>
+          <div class="arrow"></div>
+          <div class="node"><b>Local SQLite</b><small>works offline</small></div>
+          <div class="arrow"></div>
+          <div class="node hl"><b>Conflict-safe sync</b><small>when online</small></div>
+          <div class="arrow"></div>
+          <div class="node"><b>Central API</b><small>C# / .NET 8</small></div>
+          <div class="arrow"></div>
+          <div class="node"><b>Admin portal</b><small>React + MUI</small></div>
+        </div>
+        <figcaption>Everything left of the sync step works with no connection. The branch never waits on the network to serve a customer.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Key engineering decisions</h2>
+      <ol class="decisions">
+        <li><h3>Write locally first</h3><p>Every queue action is saved to a local SQLite database before anything else, so the branch keeps working through an outage.</p></li>
+        <li><h3>Make sync conflict-safe</h3><p>Local changes are sent to the server when the connection returns, with conflict handling so that offline work merges cleanly.</p></li>
+        <li><h3>Chain the audit trail with hashes</h3><p>Each audit record carries a hash of the one before it, so a changed or deleted record breaks the chain and is detectable.</p></li>
+        <li><h3>Build multi-tenancy into the queues</h3><p>Queues belong to a tenant from the start, so several organisations can share one installation.</p></li>
+        <li><h3>Redesign the admin portal</h3><p>The admin portal was fully redesigned in React and MUI for the people who configure and monitor branches.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Tech stack</h2>
+      <ul class="tags">
+        <li>C#</li><li>.NET 8</li><li>React</li><li>MUI</li><li>SQLite</li><li>Offline-first sync</li><li>Hash-chained audit trail</li><li>Multi-tenancy</li>
+      </ul>
+      <p class="note" style="margin-top:28px"><strong>NDA-safe summary.</strong> This page describes architecture and engineering decisions only. Client names, data, screenshots and source code are intentionally left out.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap pager">
+      <a class="btn" href="ccaas.html">← Contact Center</a>
+      <a class="btn primary" href="../index.html#contact">Contact me →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Henok Yizelkal</span>
+    <nav aria-label="Footer">
+      <a href="../about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:henokyizelkal@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../script.js"></script>
+</body>
+</html>

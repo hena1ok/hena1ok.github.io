@@ -3,399 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Henok Yizelkal portfolio</title>
-<meta name="claude:search" content="A personal portfolio website for a full-stack software engineer, written in a warm first-person voice. It opens with a greeting that switches between English and Amharic, then a grid of small interactive fact cards (live local time, Ethiopian calendar date, a clickable tech-stack explorer), followed by experience, case studies, projects, skills and contact. Dark indigo and white with rounded type and a highland ridge silhouette. Also known as a developer portfolio, about-me page or personal site.">
-<meta name="description" content="Henok Yizelkal, full-stack software engineer from Addis Ababa. Web, mobile, backend, data and infrastructure.">
+<title>Henok Yizelkal — Full-Stack Software Engineer</title>
+<meta name="claude:search" content="The home page of a software engineer's portfolio, built as a 3D scroll journey. Scrolling walks a camera through a night-time low-poly pine forest to a cliff edge, then looks down on and glides over a glowing city with moving traffic, while content panels cover approach, three case studies, technical stack and contact. Dark slate with a sky-blue accent. Also known as an immersive WebGL developer portfolio.">
+<meta name="description" content="Henok Yizelkal is a full-stack software engineer building production real-time systems, multi-tenant web platforms and offline-first business software. Open to full-time and contract roles.">
+<meta property="og:title" content="Henok Yizelkal — Full-Stack Software Engineer">
+<meta property="og:description" content="Production real-time systems, multi-tenant web platforms and offline-first business software.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hena1ok.github.io/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@600;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1117);--ink:light-dark(#14151a,#f1f2f6);--mut:light-dark(#5a5d6b,#a4a8b8);--line:light-dark(#e4e5ec,#262a38);--card:light-dark(#f4f5fa,#181b26);--acc:light-dark(#4338ca,#a5b4fc);--accbg:light-dark(#eceafd,#23244a);--r1:light-dark(#e9eaf4,#171a26);--r2:light-dark(#dcdeee,#1d2131);--r3:light-dark(#f4f5fa,#181b26)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,"Noto Sans Ethiopic",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-h1,h2,h3,p,ul,dl,dd{margin:0}
-a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1.5px;text-decoration-color:var(--acc)}
-a:hover{color:var(--acc)}
-button{font:inherit;color:inherit;cursor:pointer}
-a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,5vw)}
-/* nav */
-header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
-header.top .wrap{display:flex;align-items:center;gap:8px;min-height:60px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;margin-right:auto}
-.logo svg{width:30px;height:30px;flex:none}
-.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.top nav::-webkit-scrollbar{display:none}
-.top nav a{flex:none;padding:10px 12px;font-size:15px;font-weight:500;color:var(--mut);text-decoration:none;border-radius:8px}
-.top nav a:hover{color:var(--ink);background:var(--card)}
-/* hero */
-.hero{position:relative;padding:clamp(48px,9vw,110px) 0 0;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:40px;align-items:center;position:relative;z-index:1}
-h1{font-size:clamp(40px,6.4vw,68px);line-height:1.05;font-weight:800;letter-spacing:-.025em}
-.hi{background:none;border:0;padding:0;font-weight:800;border-bottom:3px dashed var(--acc);line-height:1.15}
-.hi:hover{color:var(--acc)}
-.hint{font-size:14px;color:var(--mut);margin-top:12px;min-height:1.6em}
-.intro{margin-top:24px;display:grid;gap:14px;max-width:54ch;font-size:19px}
-.intro p:first-child{font-weight:500}
-.intro p+p{color:var(--mut)}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;transition:transform .12s}
-.btn:hover{transform:translateY(-2px)}
-.btn.p{background:var(--acc);color:var(--bg)}
-.btn.p:hover{color:var(--bg)}
-.btn.s{background:var(--card);border:1px solid var(--line)}
-.mono{justify-self:center;width:min(100%,260px)}
-.mono svg{width:100%;height:auto;display:block;transition:transform .3s}
-.mono:hover svg{transform:rotate(-3deg) scale(1.03)}
-.ridge{display:block;width:100%;height:clamp(90px,14vw,170px);margin-top:clamp(32px,6vw,72px)}
-/* sections */
-section{padding:clamp(48px,7vw,88px) 0}
-.tint{background:var(--card)}
-h2{font-size:clamp(28px,3.6vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
-.sub{color:var(--mut);margin-top:10px;max-width:60ch}
-.head{margin-bottom:32px}
-/* fact cards */
-.facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-.f{grid-column:span 2;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:transform .15s}
-.f:hover{transform:translateY(-3px)}
-.f.w{grid-column:span 3}
-.f.x{grid-column:span 6}
-.f h3{font-size:18px;font-weight:700;line-height:1.3}
-.f p{color:var(--mut);font-size:16px}
-.f .big{font-size:clamp(28px,3.4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
-.f .big small{font-size:.5em;font-weight:600;color:var(--mut);letter-spacing:0}
-.chip{align-self:flex-start;margin-top:auto;background:var(--accbg);color:var(--acc);border:0;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px}
-.chip:hover{filter:brightness(1.08)}
-.f a.more{margin-top:auto;font-size:15px;font-weight:600;color:var(--acc);text-decoration:none}
-.f a.more:hover{text-decoration:underline}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.trio b{display:block;font-size:clamp(26px,3.2vw,36px);font-weight:800;line-height:1.1}
-.trio span{font-size:14px;color:var(--mut)}
-/* stack explorer */
-.layers{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center;margin-top:6px}
-.lbtns{display:grid;gap:6px}
-.lbtns button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;text-align:left;font-weight:600;font-size:15px;min-height:42px;transition:transform .12s}
-.lbtns button:hover{transform:translateX(4px)}
-.lbtns button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.lout b{display:block;font-size:20px;line-height:1.3}
-.lout span{display:block;color:var(--mut);margin-top:6px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.tags i{font-style:normal;font-size:13.5px;font-weight:500;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:2px 9px}
-.tint .tags i,.case .tags i{background:var(--bg)}
-/* experience */
-.job{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px 28px;padding:24px 0;border-top:1px solid var(--line)}
-.job:first-of-type{border-top:0;padding-top:0}
-.when{font-size:15px;color:var(--mut);font-weight:500;padding-top:2px}
-.job h3{font-size:18px;font-weight:700;line-height:1.4}
-.job h3 span{font-weight:500;color:var(--mut)}
-.job ul{padding-left:20px;margin-top:10px;display:grid;gap:8px;color:var(--mut);font-size:16px}
-.job p{color:var(--mut);font-size:16px;margin-top:6px}
-/* cases */
-.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.case{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column}
-.tint .case{background:var(--bg)}
-.case h3{font-size:19px;font-weight:700;line-height:1.3}
-.case .ctx{font-size:14px;color:var(--mut);margin-top:4px}
-.case dl{margin-top:16px;display:grid;gap:12px;font-size:16px;flex:1}
-.case dt{font-size:13.5px;font-weight:700;color:var(--acc)}
-.case dd{color:var(--mut)}
-/* projects */
-.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 40px}
-.proj{padding:16px 0;border-top:1px solid var(--line)}
-.proj h3{font-size:17px;font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.proj h3 a{font-size:14px;font-weight:600;color:var(--acc);text-decoration:none;white-space:nowrap}
-.proj h3 a:hover{text-decoration:underline}
-.proj p{color:var(--mut);font-size:15.5px;margin-top:2px}
-.proj small{color:var(--mut);font-size:13.5px}
-.grp{font-size:15px;font-weight:700;color:var(--mut);margin:32px 0 6px}
-.grp:first-of-type{margin-top:0}
-/* skills */
-.sk{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 28px;padding:11px 0;border-top:1px solid var(--line);font-size:16px}
-.sk:first-child{border-top:0}
-.sk dt{color:var(--mut);font-weight:600;font-size:15px}
-/* contact */
-.contact{text-align:center}
-.contact h2{font-size:clamp(34px,5vw,54px)}
-.contact p{color:var(--mut);max-width:48ch;margin:14px auto 0;font-size:19px}
-.contact .mail{display:inline-block;margin-top:26px;font-size:clamp(20px,2.6vw,26px);font-weight:700;color:var(--acc);overflow-wrap:anywhere}
-.contact .more{display:flex;justify-content:center;gap:22px;margin-top:16px;font-weight:600;font-size:16px}
-footer{padding:24px 0 40px;text-align:center;font-size:14px;color:var(--mut)}
-@media(max-width:820px){
- .hero .wrap{grid-template-columns:minmax(0,1fr)}
- .mono{display:none}
- .f,.f.w{grid-column:span 3}
- .layers{grid-template-columns:minmax(0,1fr)}
- .lbtns{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
- .lbtns button:hover{transform:none}
-}
-@media(max-width:560px){
- .f,.f.w{grid-column:span 6}
- .job,.sk{grid-template-columns:minmax(0,1fr)}
- .logo span{display:none}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="home">
 
-<header class="top">
- <div class="wrap">
-  <a class="logo" href="#top" aria-label="Henok Yizelkal, back to top">
-   <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--acc)"/><text x="16" y="21.5" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="14" fill="var(--bg)">HY</text></svg>
-   <span>Henok Yizelkal</span>
-  </a>
-  <nav><a href="#about">About</a><a href="#experience">Experience</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
- </div>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">Henok Yizelkal</a>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <nav id="menu" aria-label="Main">
+      <a href="index.html#approach">Approach</a>
+      <a href="index.html#work">Work</a>
+      <a href="index.html#stack">Stack</a>
+      <a href="about.html">About</a>
+      <a class="pill" href="index.html#contact">Contact</a>
+    </nav>
+  </div>
 </header>
 
-<div class="hero" id="top">
- <div class="wrap">
-  <div>
-   <h1><button class="hi" id="hi" type="button" aria-label="Switch the greeting between English and Amharic">ሰላም</button>, I'm Henok.</h1>
-   <p class="hint" id="hint">That's "selam", hello in Amharic. Click it to switch.</p>
-   <div class="intro">
-    <p>I'm a full-stack software engineer from Addis Ababa. I got into programming because I was curious how computers actually work, and that curiosity still drives me.</p>
-    <p>It's also why I don't stay in one layer. I like building the whole thing: the database, the API, the web app, the mobile app, and the servers it all runs on.</p>
-    <p>Most recently I spent just over a year at Lemat Technology building fleet-management and event-transport platforms. Now I'm looking for my next team.</p>
-   </div>
-   <div class="cta"><a class="btn p" href="#contact">Say hello</a><a class="btn s" href="#work">See my work</a></div>
-  </div>
-  <div class="mono" aria-hidden="true">
-   <svg viewBox="0 0 260 260">
-    <rect x="22" y="30" width="216" height="216" rx="48" fill="var(--r2)"/>
-    <rect x="12" y="14" width="216" height="216" rx="48" fill="var(--acc)"/>
-    <text x="120" y="150" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="96" letter-spacing="-4" fill="var(--bg)">HY</text>
-    <g transform="translate(88,178)"><rect width="18" height="6" rx="3" fill="#2fa862"/><rect x="23" width="18" height="6" rx="3" fill="#f6c945"/><rect x="46" width="18" height="6" rx="3" fill="#e5484d"/></g>
-   </svg>
-  </div>
- </div>
- <svg class="ridge" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0 110 L140 60 L260 96 L420 30 L560 88 L700 48 L860 100 L1010 42 L1160 92 L1300 56 L1440 96 V170 H0Z" fill="var(--r1)"/>
-  <path d="M0 130 L180 92 L330 124 L500 78 L680 126 L840 86 L1020 130 L1200 90 L1440 128 V170 H0Z" fill="var(--r2)"/>
-  <path d="M0 150 L220 128 L460 152 L720 122 L960 154 L1220 130 L1440 150 V170 H0Z" fill="var(--r3)"/>
- </svg>
-</div>
+<main class="journey">
 
-<section id="about" class="tint" style="padding-top:clamp(24px,4vw,48px)">
- <div class="wrap">
-  <div class="head"><h2>A few things about me</h2><p class="sub">Some of these cards do something if you click them.</p></div>
-  <div class="facts">
-   <div class="f">
-    <h3>It's <span id="clockLabel">currently</span> in Addis Ababa</h3>
-    <div class="big" id="clock">--:--</div>
-    <p>I write code about 2,355 metres above sea level. The hills at the top of this page are a nod to that.</p>
-   </div>
-   <div class="f">
-    <h3>Today's date, <span id="calName">Ethiopian</span> style</h3>
-    <div class="big" id="cal" style="font-size:clamp(22px,2.6vw,28px)">—</div>
-    <p>Ethiopia has its own calendar: 13 months, and about seven years behind the one you use.</p>
-    <button class="chip" id="calBtn" type="button">Show the Gregorian date</button>
-   </div>
-   <div class="f">
-    <h3>I speak two languages</h3>
-    <div class="big" id="lang" style="font-size:clamp(22px,2.6vw,28px)">እንኳን ደህና መጡ</div>
-    <p>Amharic is my first language, and I work in English.</p>
-    <button class="chip" id="langBtn" type="button">Translate</button>
-   </div>
-   <div class="f x">
-    <h3>I like owning every layer</h3>
-    <p>Pick a layer to see what I've used there.</p>
-    <div class="layers">
-     <div class="lbtns" id="lbtns"></div>
-     <div class="lout" id="lout" aria-live="polite"></div>
+  <section class="chapter first" id="top">
+    <div class="wrap">
+      <div class="rise">
+        <p class="badge"><i></i>Open to Full-Time &amp; Contract Roles · Addis Ababa / Remote Worldwide</p>
+        <h1>Henok Yizelkal <span class="role">Full-Stack Software Engineer</span></h1>
+        <p class="lede" style="margin-top:24px">I build production real-time systems, multi-tenant web platforms, and offline-first business software.</p>
+        <div class="actions">
+          <a class="btn primary" href="#work">Explore Case Studies <span class="ar">→</span></a>
+          <a class="btn" href="#contact">Contact Me</a>
+        </div>
+        <p class="cue"><span></span>Scroll to walk to the edge</p>
+      </div>
     </div>
-   </div>
-   <div class="f w">
-    <h3>One platform I built moved a whole conference</h3>
-    <div class="trio">
-     <div><b>90</b><span>buses on the timetable</span></div>
-     <div><b>25</b><span>routes</span></div>
-     <div><b>160+</b><span>hotels</span></div>
+  </section>
+
+  <section class="chapter" id="approach">
+    <div class="wrap">
+      <div class="glass panel">
+        <p class="place">01 · On the path</p>
+        <h2>How I work</h2>
+        <ol class="ways">
+          <li><h3>Own the whole path</h3><p>I take a feature from database schema through API, web and mobile clients, to Docker and K3s deployment.</p></li>
+          <li><h3>Ship alongside QA</h3><p>I work closely with QA teams, so what reaches production has been tested by someone other than me.</p></li>
+          <li><h3>Put rules where they hold</h3><p>Where it matters, I enforce guarantees such as tenant isolation in the database, not only in application code.</p></li>
+        </ol>
+        <a class="link" href="about.html">More about my background →</a>
+      </div>
     </div>
-    <p>Delegates, drivers and dispatchers each had their own app.</p>
-    <a class="more" href="#work">Read the case study ↓</a>
-   </div>
-   <div class="f w">
-    <h3>I once taught a perceptron to play Pac-Man</h3>
-    <p>A small Python project where a single-layer model decides the moves. It's a good reminder that simple models can do surprising things.</p>
-    <a class="more" href="https://github.com/hena1ok/PacMan_Perceptron" target="_blank" rel="noopener">See the code ↗</a>
-   </div>
-   <div class="f w">
-    <h3>I graduated with distinction</h3>
-    <p>BSc in Software Engineering from HiLCoE School of Computer Science and Technology, class of 2025.</p>
-   </div>
-   <div class="f w">
-    <h3>I track my coding time in public</h3>
-    <p>My editor has logged every hour since January 2026. It keeps me honest.</p>
-    <a class="more" href="https://wakatime.com/@Hena" target="_blank" rel="noopener">See my WakaTime ↗</a>
-   </div>
+  </section>
+
+  <section class="chapter" id="work">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="place">02 · At the cliff edge</p>
+          <h2>Selected work</h2>
+          <p class="lede sm">Every light down there is a system someone depends on. These are three I built.</p>
+        </div>
+        <p>NDA-safe engineering summaries</p>
+      </div>
+      <div class="cards">
+        <a class="card" href="projects/fleet.html">
+          <span class="num">01</span>
+          <h3>Real-Time Fleet Management Platform</h3>
+          <p>Live GPS telemetry from vehicle trackers, routing, simulation and a multi-tenant operations dashboard.</p>
+          <ul class="tags"><li>Traccar</li><li>NestJS</li><li>PostgreSQL</li></ul>
+          <span class="go">Read case study <span class="ar">→</span></span>
+        </a>
+        <a class="card" href="projects/ccaas.html">
+          <span class="num">02</span>
+          <h3>Multi-Tenant Contact Center (CCaaS)</h3>
+          <p>SIP and WebRTC calling behind a multi-tenant control plane, with event-stream analytics and call recordings.</p>
+          <ul class="tags"><li>Kamailio</li><li>Kafka</li><li>ClickHouse</li></ul>
+          <span class="go">Read case study <span class="ar">→</span></span>
+        </a>
+        <a class="card" href="projects/qms.html">
+          <span class="num">03</span>
+          <h3>Offline-First Queue Management System</h3>
+          <p>Branch queueing that keeps working without a connection, then syncs safely when the link returns.</p>
+          <ul class="tags"><li>.NET 8</li><li>React</li><li>SQLite</li></ul>
+          <span class="go">Read case study <span class="ar">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="stack">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="place">03 · Looking down at the city</p>
+          <h2>What it's all built with</h2>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h3>Frontend &amp; Mobile</h3>
+          <ul><li>TypeScript</li><li>React</li><li>Next.js</li><li>React Native</li><li>Tailwind CSS</li></ul>
+        </div>
+        <div class="col">
+          <h3>Backend &amp; APIs</h3>
+          <ul><li>NestJS</li><li>Node.js</li><li>C# / .NET 8</li><li>Java / Spring Boot</li></ul>
+        </div>
+        <div class="col">
+          <h3>Data &amp; Infra</h3>
+          <ul><li>PostgreSQL</li><li>SQLite</li><li>ClickHouse</li><li>Kafka</li><li>Docker</li><li>K3s</li><li>Linux</li></ul>
+        </div>
+      </div>
+      <div class="split" style="margin-top:16px">
+        <div>
+          <h3>Open source &amp; GitHub</h3>
+          <p>Public repositories include a role-based banking app with automated unit and browser tests, and a Pac-Man agent driven by a perceptron model.</p>
+        </div>
+        <a class="btn" href="https://github.com/hena1ok" target="_blank" rel="noopener">github.com/hena1ok ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter last" id="contact">
+    <div class="wrap">
+      <div class="glass panel">
+        <p class="place">04 · Over the city</p>
+        <h2>Have a system that needs building?</h2>
+        <p class="muted" style="margin-top:10px">I'm available for full-time and contract work, in Addis Ababa or remote. Email is the quickest way to reach me.</p>
+        <div class="email" style="margin-top:24px">
+          <code>henokyizelkal@gmail.com</code>
+          <button class="btn primary" type="button" data-copy="henokyizelkal@gmail.com">Copy email</button>
+        </div>
+        <div class="links" style="margin-top:16px">
+          <a class="btn" href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn" href="about.html">About &amp; CV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="hud" aria-hidden="true"><i></i><span id="place">In the forest</span></div>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Henok Yizelkal</span>
+    <nav aria-label="Footer">
+      <a href="about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:henokyizelkal@gmail.com">Email</a>
+    </nav>
   </div>
- </div>
-</section>
+</footer>
 
-<section id="experience">
- <div class="wrap">
-  <div class="head"><h2>Where I've worked</h2></div>
-  <div class="job">
-   <div class="when">Oct 2025 – Dec 2026</div>
-   <div>
-    <h3>Software Engineer <span>· Lemat Technology</span></h3>
-    <ul>
-     <li>Built and operated the fleet platform, a multi-tenant fleet-management SaaS for enterprise clients: live GPS tracking, trips, fuel, maintenance, driver scoring and approval workflows.</li>
-     <li>Built an event-transport platform for large international conferences, with live dispatch and partner-API integration.</li>
-     <li>Shipped React Native Driver, Manager and Delegate apps with turn-by-turn navigation, push-to-talk and in-app updates, released through signed Jenkins pipelines.</li>
-     <li>Migrated backends from Supabase edge functions to NestJS, and ran CI/CD, Docker and k3s Kubernetes deployments on self-hosted servers.</li>
-    </ul>
-    <div class="tags"><i>TypeScript</i><i>React</i><i>React Native</i><i>NestJS</i><i>PostgreSQL</i><i>Docker</i><i>k3s</i><i>Jenkins</i></div>
-   </div>
-  </div>
-  <div class="job">
-   <div class="when">Internship</div>
-   <div><h3>Software Engineering Intern <span>· Guba Technology</span></h3><p>Delivered and deployed full-stack applications.</p><div class="tags"><i>Next.js</i><i>NestJS</i><i>PostgreSQL</i></div></div>
-  </div>
-  <div class="job">
-   <div class="when">Internship</div>
-   <div><h3>Intern <span>· Ministry of Innovation and Technology</span></h3><p>Worked on government digital platforms.</p></div>
-  </div>
- </div>
-</section>
-
-<section id="work" class="tint">
- <div class="wrap">
-  <div class="head"><h2>Work I'm proud of</h2><p class="sub">Three problems from my time at Lemat Technology, and how I solved them.</p></div>
-  <div class="cases">
-   <article class="case">
-    <h3>One platform, many organisations</h3><p class="ctx">the fleet platform</p>
-    <dl>
-     <div><dt>The problem</dt><dd>One platform had to serve many enterprise fleets, each needing its own modules, branding and strictly separated data.</dd></div>
-     <div><dt>What I built</dt><dd>Tenant memberships, an organisation switcher, and per-tenant modules and branding.</dd></div>
-     <div><dt>The key decision</dt><dd>Isolation was enforced in the database with PostgreSQL Row-Level Security, so it did not depend on every query in application code getting it right.</dd></div>
-    </dl>
-    <div class="tags"><i>PostgreSQL RLS</i><i>NestJS</i><i>React</i></div>
-   </article>
-   <article class="case">
-    <h3>Four fuel numbers that disagreed</h3><p class="ctx">the fleet platform</p>
-    <dl>
-     <div><dt>The problem</dt><dd>Four separate fuel calculations in the system gave conflicting answers.</dd></div>
-     <div><dt>What I built</dt><dd>An engine for CAN-bus fuel sensors that handled calibration and detected refuels and drains, feeding a single fuel ledger.</dd></div>
-     <div><dt>The result</dt><dd>The ledger replaced all four calculations with one source of truth for fuel.</dd></div>
-    </dl>
-    <div class="tags"><i>CAN-bus sensors</i><i>Telemetry</i><i>PostgreSQL</i></div>
-   </article>
-   <article class="case">
-    <h3>Getting delegates to the venue on time</h3><p class="ctx">Event transport</p>
-    <dl>
-     <div><dt>The problem</dt><dd>Moving conference delegates between venues and 160+ hotels on a fixed timetable, with dispatchers needing a live picture.</dd></div>
-     <div><dt>What I built</dt><dd>A platform for delegate shuttles covering a 90-bus timetable and 25 routes, with live dispatch and partner-API integration.</dd></div>
-     <div><dt>How it shipped</dt><dd>Driver, Manager and Delegate mobile apps with turn-by-turn navigation and push-to-talk.</dd></div>
-    </dl>
-    <div class="tags"><i>React Native</i><i>NestJS</i><i>Live GPS</i></div>
-   </article>
-  </div>
- </div>
-</section>
-
-<section id="projects">
- <div class="wrap">
-  <div class="head"><h2>Other things I've built</h2></div>
-  <p class="grp">Professional</p>
-  <div class="plist" id="pro"></div>
-  <p class="grp">Academic and personal</p>
-  <div class="plist" id="per"></div>
-  <div class="head" style="margin-top:64px"><h2>Tools I reach for</h2></div>
-  <dl id="sk"></dl>
- </div>
-</section>
-
-<section id="contact" class="tint contact">
- <div class="wrap">
-  <h2>Let's talk</h2>
-  <p>I'm open to roles with teams that build things people depend on. If that sounds like yours, I'd like to hear from you.</p>
-  <a class="mail" href="mailto:henyize@outlook.com">henyize@outlook.com</a>
-  <div class="more">
-   <a href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn</a>
-   <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
-  </div>
- </div>
-</section>
-
-<footer><div class="wrap">Built by hand in Addis Ababa. © <span id="yr">2026</span> Henok Yizelkal. Thanks for reading this far.</div></footer>
-
-<script>
-{
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TZ='Africa/Addis_Ababa';
-
-// greeting
-const hi=$('hi'),hint=$('hint');let am=true;
-hi.onclick=()=>{am=!am;hi.textContent=am?'ሰላም':'Hello';hint.textContent=am?'That\'s "selam", hello in Amharic. Click it to switch.':'Click it again for the Amharic version.'};
-
-// clock
-const tick=()=>{try{
- const d=new Date();
- $('clock').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:TZ}).format(d);
- const h=+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:TZ}).format(d);
- $('clockLabel').textContent=h<5?'the middle of the night':h<12?'morning':h<17?'afternoon':h<21?'evening':'night';
-}catch(e){}};
-tick();setInterval(tick,15000);
-
-// calendar
-let eth=true;
-const fmt=cal=>{const p=new Intl.DateTimeFormat('en-u-ca-'+cal,{day:'numeric',month:'long',year:'numeric',timeZone:TZ}).formatToParts(new Date());
- const g=t=>(p.find(x=>x.type===t)||{}).value||'';return g('month')+' '+g('day')+', '+g('year')};
-const drawCal=()=>{try{$('cal').textContent=fmt(eth?'ethiopic':'gregory')}catch(e){$('cal').textContent=new Date().toDateString()}
- $('calName').textContent=eth?'Ethiopian':'Gregorian';$('calBtn').textContent=eth?'Show the Gregorian date':'Show the Ethiopian date'};
-$('calBtn').onclick=()=>{eth=!eth;drawCal()};drawCal();
-
-// language
-let tr=false;
-$('langBtn').onclick=()=>{tr=!tr;$('lang').textContent=tr?'Welcome':'እንኳን ደህና መጡ';$('langBtn').textContent=tr?'Back to Amharic':'Translate'};
-
-// layers
-const layers=[
- ['Mobile','The app in someone\'s hand','Driver, Manager and Delegate apps with navigation and push-to-talk.',['React Native','Expo','Android']],
- ['Web','What people see in the browser','Dashboards, live maps and admin portals.',['React','Next.js','Tailwind CSS','MUI','MapLibre GL']],
- ['API','Where the rules live','Services, real-time updates and partner integrations.',['NestJS','Node.js','Spring Boot','.NET 8','WebSockets']],
- ['Data','Where the truth is kept','Multi-tenant schemas, row-level security and time-series telemetry.',['PostgreSQL','TimescaleDB','Supabase','MySQL']],
- ['Servers','What keeps it all running','Self-hosted Linux, containers and release pipelines.',['Docker','Kubernetes (k3s)','Jenkins','GitHub Actions','Nginx']]
-];
-const pick=i=>{[...$('lbtns').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
- const l=layers[i];$('lout').innerHTML=`<b>${esc(l[1])}</b><span>${esc(l[2])}</span><div class="tags">${l[3].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`};
-$('lbtns').innerHTML=layers.map((l,i)=>`<button type="button" data-i="${i}">${esc(l[0])}</button>`).join('');
-$('lbtns').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
-pick(0);
-
-// projects
-const proj=p=>`<div class="proj"><h3>${esc(p.n)}${p.u?`<a href="${p.u}" target="_blank" rel="noopener">Source ↗</a>`:''}</h3><p>${esc(p.d)}</p>${p.s?`<small>${esc(p.s)}</small>`:''}</div>`;
-const pro=[
- {n:'Intelligent Transport System',d:'Platform design and build for a large urban public-transport programme, including fare collection and a control room.'},
- {n:'Emergency-services fleet app',d:'Fleet application for a city fire service, with Android builds.'},
- {n:'Queue management system',d:'Multi-tenant queues, a hash-chained audit trail and a full admin-portal redesign.',s:'.NET 8 · React · MUI'},
- {n:'Organisation website',d:'Non-profit site with an admin back office, migrated from WordPress and self-hosted.',s:'Next.js · Node.js · PM2'}
-];
-const per=[
- {n:'Student verification and exam attendance',d:'Face-recognition attendance system. Private repository.',s:'Spring Boot · React · PostgreSQL · OpenCV · Dlib'},
- {n:'Exhibition and intern management system',d:'Screen management, multilingual i18n, and an LLM chatbot with speech-to-text and text-to-speech.',s:'React · NestJS · Python'},
- {n:'Online bank management system',d:'Role-based banking app for customers, tellers and admins, with automated unit and browser tests.',s:'Spring Boot · Spring Security · MySQL · JUnit · Selenium',u:'https://github.com/hena1ok/OBMS'},
- {n:'Food and beverage delivery system',d:'Desktop app for restaurant menus, orders, payments and receipts.',s:'C# · Windows Forms · Entity Framework · SQL Server',u:'https://github.com/hena1ok/FBDS'},
- {n:'Library management system',d:'Team-built desktop app for managing, searching and sorting library records.',s:'C# · Entity Framework · SQL Server',u:'https://github.com/hena1ok/LibraryMangementSystem'},
- {n:'Cinema booking system',d:'Web app for movie schedules and seat booking, with user and admin areas.',s:'PHP · JavaScript · MySQL',u:'https://github.com/hena1ok/Cinema-Booking-System'}
-];
-$('pro').innerHTML=pro.map(proj).join('');
-$('per').innerHTML=per.map(proj).join('');
-const skills=[
- ['Languages','TypeScript, JavaScript, Java, Python, C#, SQL, Bash'],
- ['Testing','Vitest, Playwright, JUnit, Mockito, Selenium'],
- ['Telematics','Traccar, Teltonika and Queclink devices, CAN-bus fuel sensors, geofencing'],
- ['AI','LLM chatbots, speech-to-text and text-to-speech, OpenCV, Dlib'],
- ['Everything else','See the layer explorer near the top of the page']
-];
-$('sk').innerHTML=skills.map(([k,v])=>`<div class="sk"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
-$('yr').textContent=new Date().getFullYear();
-}
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="scene.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

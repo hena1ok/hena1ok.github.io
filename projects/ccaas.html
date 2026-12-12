@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Tenant Contact Center (CCaaS) — Henok Yizelkal</title>
+<meta name="description" content="Case study: a multi-tenant contact center platform with SIP and WebRTC calling, a NestJS and React control plane, a Kafka event stream, ClickHouse analytics and MinIO call recordings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Henok Yizelkal</a>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <nav id="menu" aria-label="Main">
+      <a href="../index.html#work" aria-current="page">Work</a>
+      <a href="../index.html#stack">Stack</a>
+      <a href="../about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill" href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="study">
+  <section class="hero">
+    <div class="wrap">
+      <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
+      <p class="eyebrow">Case study 02</p>
+      <h1>Multi-Tenant Contact Center (CCaaS)</h1>
+      <p class="lede" style="margin-top:24px">A contact-center-as-a-service platform: several organisations take and make calls over SIP and WebRTC on shared infrastructure, each with its own agents, analytics and recordings.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Full-Stack Engineer</dd></div>
+        <div><dt>Scope</dt><dd>Control plane, events, analytics</dd></div>
+        <div><dt>Users</dt><dd>Contact-center agents and supervisors</dd></div>
+        <div><dt>Type</dt><dd>Multi-tenant CCaaS</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Overview &amp; role</h2>
+      <div class="prose">
+        <p>I worked as a <strong>full-stack engineer</strong> on the platform, across the NestJS and React control plane and the pipeline that carries call events into analytics and storage.</p>
+        <p>The platform separates two concerns: a real-time voice layer that moves audio, and a control plane that decides which tenant, queue and agent a call belongs to.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>System problem</h2>
+      <div class="prose">
+        <p>A contact center has to do two very different jobs at once.</p>
+        <p><strong>Voice is real-time.</strong> Calls arrive over SIP trunks and from browsers over WebRTC, often from behind firewalls and NAT, and audio cannot wait.</p>
+        <p><strong>Reporting is heavy.</strong> Supervisors want analytics over every call event, and recordings have to be stored and found later.</p>
+        <p><strong>Everything is per tenant.</strong> Each organisation's agents, call data and recordings must stay separate on shared infrastructure.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Architecture &amp; data flow</h2>
+      <figure class="diagram">
+        <div class="flow" role="img" aria-label="Data flow: SIP and WebRTC calls pass through a voice layer of Kamailio, Coturn, Asterisk and LiveKit, managed by a NestJS and React multi-tenant control plane. Call events go to a Kafka event stream, which feeds ClickHouse analytics and MinIO call recordings.">
+          <div class="node"><b>SIP / WebRTC</b><small>trunks and browsers</small></div>
+          <div class="arrow"></div>
+          <div class="stack">
+            <div class="node"><b>Kamailio</b><small>SIP routing</small></div>
+            <div class="node"><b>Coturn</b><small>NAT traversal</small></div>
+            <div class="node"><b>Asterisk</b><small>call handling</small></div>
+            <div class="node"><b>LiveKit</b><small>WebRTC media</small></div>
+          </div>
+          <div class="arrow"></div>
+          <div class="node hl"><b>Multi-tenant control plane</b><small>NestJS + React</small></div>
+          <div class="arrow"></div>
+          <div class="node"><b>Kafka</b><small>event stream</small></div>
+          <div class="arrow"></div>
+          <div class="stack">
+            <div class="node"><b>ClickHouse</b><small>analytics</small></div>
+            <div class="node"><b>MinIO</b><small>call recordings</small></div>
+          </div>
+        </div>
+        <figcaption>Calls enter on the left. The control plane owns tenancy and configuration, and everything downstream of Kafka can lag or restart without affecting a live call.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Key engineering decisions</h2>
+      <ol class="decisions">
+        <li><h3>Keep voice and control separate</h3><p>Proven open-source components move the audio. The NestJS and React control plane owns tenants, agents and configuration, so product changes do not touch the media path.</p></li>
+        <li><h3>One component per voice job</h3><p>Kamailio routes SIP, Coturn gets media through NAT, Asterisk handles calls and LiveKit carries WebRTC media, so each piece does the job it was built for.</p></li>
+        <li><h3>Put call events on a stream</h3><p>Call events are published to Kafka. Analytics and recording storage consume them at their own pace, decoupled from call handling.</p></li>
+        <li><h3>Use a columnar store for analytics</h3><p>Call events land in ClickHouse, which is built for aggregating large volumes of events, so reporting queries stay off the transactional path.</p></li>
+        <li><h3>Store recordings as objects</h3><p>Recordings go to MinIO, a self-hosted S3-compatible object store, which keeps large audio files out of the databases.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Tech stack</h2>
+      <ul class="tags">
+        <li>TypeScript</li><li>NestJS</li><li>React</li><li>SIP</li><li>WebRTC</li><li>Kamailio</li><li>Coturn</li><li>Asterisk</li><li>LiveKit</li><li>Kafka</li><li>ClickHouse</li><li>MinIO</li><li>Docker</li>
+      </ul>
+      <p class="note" style="margin-top:28px"><strong>NDA-safe summary.</strong> This page describes architecture and engineering decisions only. Client names, data, screenshots and source code are intentionally left out.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap pager">
+      <a class="btn" href="fleet.html">← Fleet Management</a>
+      <a class="btn primary" href="qms.html">Next: Queue Management →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Henok Yizelkal</span>
+    <nav aria-label="Footer">
+      <a href="../about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:henokyizelkal@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../script.js"></script>
+</body>
+</html>

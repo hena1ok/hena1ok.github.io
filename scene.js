@@ -1,0 +1,282 @@
+// Home page 3D scene: a night forest on a cliff that looks down on a city.
+// Scrolling walks the camera along the path, out to the edge, then down over the city.
+(() => {
+  const root = document.documentElement;
+  const canvas = document.getElementById('scene');
+  if (!canvas || !window.THREE) { root.classList.add('no3d'); return; }
+  const T = THREE;
+
+  let renderer;
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+  catch (e) { root.classList.add('no3d'); return; }
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const small = innerWidth < 720;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
+
+  const FOG = 0x0a1322, CITY_Y = -62;
+  const scene = new T.Scene();
+  scene.fog = new T.FogExp2(FOG, 0.0031);
+  const camera = new T.PerspectiveCamera(55, 1, 0.1, 4000);
+
+  // Seeded random, so the world is the same on every visit
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rr = (a, b) => a + rnd() * (b - a);
+  const pathX = z => Math.sin(z * 0.05) * 2.5;
+
+  // Soft round sprite used for every light
+  const glow = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new T.CanvasTexture(c);
+  })();
+  const lights = (pos, col, size) => {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    const p = new T.Points(g, new T.PointsMaterial({ size, map: glow, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+    p.frustumCulled = false;
+    scene.add(p);
+    return p;
+  };
+
+  // ---- Sky, stars and moon (they travel with the camera)
+  const heaven = new T.Group();
+  heaven.add(new T.Mesh(new T.SphereGeometry(3000, 32, 16), new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: [
+      'varying vec3 vP;',
+      'void main(){',
+      '  float h = normalize(vP).y;',
+      '  vec3 top = vec3(0.012, 0.02, 0.045), mid = vec3(0.04, 0.075, 0.14), hor = vec3(0.13, 0.22, 0.36);',
+      '  vec3 c = mix(hor, mid, smoothstep(0.0, 0.22, h));',
+      '  c = mix(c, top, smoothstep(0.18, 0.75, h));',
+      '  c = mix(vec3(0.039, 0.075, 0.133), c, smoothstep(-0.12, 0.02, h));',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'].join('\n')
+  })));
+  {
+    const sp = [];
+    for (let i = 0; i < (small ? 500 : 1100); i++) {
+      const u = rnd() * Math.PI * 2, v = Math.acos(rr(0.06, 1)), r = 2600;
+      sp.push(r * Math.sin(v) * Math.cos(u), r * Math.cos(v), r * Math.sin(v) * Math.sin(u));
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
+    heaven.add(new T.Points(g, new T.PointsMaterial({ color: 0xcfe0ff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85 })));
+    const moon = new T.Mesh(new T.CircleGeometry(60, 40), new T.MeshBasicMaterial({ color: 0xe9f0fc, fog: false }));
+    moon.position.set(-760, 900, -2300); moon.lookAt(0, 0, 0);
+    const halo = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0x9cc4ff, transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending, fog: false }));
+    halo.position.copy(moon.position); halo.scale.set(620, 620, 1);
+    heaven.add(moon, halo);
+  }
+  scene.add(heaven);
+
+  // ---- Light
+  scene.add(new T.HemisphereLight(0x8fb4ff, 0x080c12, 0.6));
+  const moonLight = new T.DirectionalLight(0xbfd4ff, 0.95);
+  moonLight.position.set(-0.35, 0.6, -0.7);
+  scene.add(moonLight);
+  const cityGlow = new T.PointLight(0xffb070, 0.9, 520);
+  cityGlow.position.set(0, -30, -130);
+  scene.add(cityGlow);
+
+  // ---- Ground: forest plateau, cliff face, city floor
+  const flat = (color, o) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 1, flatShading: true }, o));
+  const plateau = new T.Mesh(new T.PlaneGeometry(900, 320), flat(0x0b1a16));
+  plateau.rotation.x = -Math.PI / 2; plateau.position.set(0, 0, 160);
+  const face = new T.Mesh(new T.BoxGeometry(900, 110, 12), flat(0x141a25));
+  face.position.set(0, -55, 6);
+  const floor = new T.Mesh(new T.PlaneGeometry(3200, 2200), flat(0x060910));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, CITY_Y, -900);
+  scene.add(plateau, face, floor);
+
+  const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
+  {
+    const n = small ? 110 : 190;
+    const rocks = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), flat(0x1a2130), n);
+    for (let i = 0; i < n; i++) {
+      const onEdge = i < n * 0.4;
+      const x = rr(-260, 260);
+      if (onEdge) { P.set(Math.abs(x) < 9 ? x + Math.sign(x || 1) * 12 : x, rr(-5, 0.2), rr(-2.5, 1.2)); S.setScalar(rr(1.8, 6)); }
+      else { P.set(x, rr(-60, -6), rr(-5, -0.5)); S.set(rr(5, 14), rr(5, 16), rr(3, 7)); }
+      Q.setFromEuler(E.set(rnd() * 6, rnd() * 6, rnd() * 6));
+      rocks.setMatrixAt(i, M.compose(P, Q, S));
+    }
+    scene.add(rocks);
+  }
+
+  // ---- Forest: instanced low-poly pines, leaving a winding path and a clearing at the edge
+  {
+    const n = small ? 280 : 560;
+    const trunk = new T.CylinderGeometry(0.22, 0.34, 2.4, 5); trunk.translate(0, 1.2, 0);
+    const tiers = [[2.2, 4.2, 4.1], [1.7, 3.6, 6.2], [1.1, 3.0, 8.1]].map(([r, h, y]) => { const g = new T.ConeGeometry(r, h, 7); g.translate(0, y, 0); return g; });
+    const leaf = flat(0xffffff);
+    const meshes = [new T.InstancedMesh(trunk, flat(0x241a13), n)].concat(tiers.map(g => new T.InstancedMesh(g, leaf, n)));
+    let i = 0, guard = 0;
+    while (i < n && guard++ < n * 20) {
+      const x = rr(-130, 130), z = rr(3, 210);
+      if (Math.abs(x - pathX(z)) < 4.6) continue;
+      if (z < 18 && Math.abs(x) < 17) continue;
+      const s = rr(0.8, 1.9);
+      P.set(x, 0, z); Q.setFromEuler(E.set(0, rnd() * 6.3, 0)); S.set(s, s * rr(0.9, 1.35), s);
+      M.compose(P, Q, S);
+      C.setHSL(rr(0.40, 0.47), rr(0.35, 0.5), rr(0.07, 0.13));
+      meshes.forEach((m, k) => { m.setMatrixAt(i, M); if (k) m.setColorAt(i, C); });
+      i++;
+    }
+    meshes.forEach(m => { m.count = i; scene.add(m); });
+  }
+
+  // ---- City: dark towers, window lights, street lamps and moving traffic
+  const cars = [];
+  {
+    const box = new T.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
+    const STEP = 15, COLS = 26, ROWS = 46, max = (COLS * 2 + 1) * ROWS;
+    const city = new T.InstancedMesh(box, flat(0xffffff, { roughness: 0.85 }), max);
+    const wp = [], wc = [], warm = [0xffd9a0, 0xffc47a, 0xfff1d6, 0xffe2b8, 0x9fd8ff, 0x38bdf8];
+    let n = 0;
+    for (let gx = -COLS; gx <= COLS; gx++) for (let gz = 0; gz < ROWS; gz++) {
+      if (rnd() < (small ? 0.45 : 0.2)) continue;
+      const x = gx * STEP + rr(-2, 2), z = -70 - gz * STEP + rr(-2, 2);
+      const d = Math.hypot(x / 180, (z + 320) / 170);
+      const h = 5 + rnd() * 12 + Math.max(0, 1 - d) * rr(10, 36);
+      const w = rr(6, 10.5), dp = rr(6, 10.5);
+      P.set(x, CITY_Y, z); Q.identity(); S.set(w, h, dp);
+      city.setMatrixAt(n, M.compose(P, Q, S));
+      city.setColorAt(n, C.setHSL(0.61, 0.3, rr(0.035, 0.08)));
+      n++;
+      const count = Math.floor(h * w * (small ? 0.08 : 0.17)) + 3;
+      for (let k = 0; k < count; k++) {
+        const f = rnd();
+        let px, pz, py = CITY_Y + 1.2 + Math.floor(rr(0, (h - 1.5) / 1.6)) * 1.6;
+        if (f < 0.62) { px = x + Math.round(rr(-w / 2 + 0.8, w / 2 - 0.8) / 1.2) * 1.2; pz = z + dp / 2 + 0.25; }
+        else if (f < 0.9) { px = x + (rnd() < 0.5 ? -1 : 1) * (w / 2 + 0.25); pz = z + Math.round(rr(-dp / 2 + 0.8, dp / 2 - 0.8) / 1.2) * 1.2; }
+        else { px = x + rr(-w / 3, w / 3); pz = z + rr(-dp / 3, dp / 3); py = CITY_Y + h + 0.3; }
+        wp.push(px, py, pz);
+        C.setHex(warm[Math.floor(rnd() * rnd() * warm.length)]).multiplyScalar(rr(0.7, 1));
+        wc.push(C.r, C.g, C.b);
+      }
+    }
+    city.count = n;
+    scene.add(city);
+    lights(wp, wc, 2.7);
+    const haze = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0xffb070, transparent: true, opacity: 0.22, depthWrite: false, blending: T.AdditiveBlending }));
+    haze.position.set(0, CITY_Y + 30, -340); haze.scale.set(1100, 300, 1);
+    scene.add(haze);
+
+    // street lamps on the avenues between blocks
+    const lp = [], lc = [];
+    C.setHex(0xff9d4d);
+    for (let gx = -COLS; gx <= COLS; gx += 2) for (let z = -62; z > -70 - ROWS * STEP; z -= 9) { lp.push((gx + 0.5) * STEP, CITY_Y + 1, z); lc.push(C.r, C.g, C.b); }
+    for (let gz = 0; gz < ROWS; gz += 3) for (let x = -COLS * STEP; x < COLS * STEP; x += 9) { lp.push(x, CITY_Y + 1, -70 - (gz + 0.5) * STEP); lc.push(C.r, C.g, C.b); }
+    lights(lp, lc, 2.6);
+
+    // traffic
+    const cn = small ? 60 : 140, cp = new Float32Array(cn * 3), cc = [];
+    for (let i = 0; i < cn; i++) {
+      const alongZ = rnd() < 0.6, dir = rnd() < 0.5 ? -1 : 1;
+      cars.push({ alongZ, dir, speed: rr(8, 20),
+        lane: alongZ ? (Math.floor(rr(-COLS / 2, COLS / 2)) * 2 + 0.5) * STEP + dir * 1.2 : -70 - (Math.floor(rr(0, ROWS / 3)) * 3 + 0.5) * STEP + dir * 1.2,
+        t: rnd() });
+      C.setHex(dir > 0 ? 0xff4a4a : 0xf4f7ff); cc.push(C.r, C.g, C.b);
+    }
+    cars.points = lights(cp, cc, 3.2);
+    cars.span = { x: COLS * STEP * 2, z: ROWS * STEP };
+    cars.place = time => {
+      const a = cars.points.geometry.attributes.position;
+      cars.forEach((c, i) => {
+        const u = (((c.t + time * c.speed / 600 * c.dir) % 1) + 1) % 1;
+        if (c.alongZ) a.setXYZ(i, c.lane, CITY_Y + 0.8, -66 - u * cars.span.z);
+        else a.setXYZ(i, -cars.span.x / 2 + u * cars.span.x, CITY_Y + 0.8, c.lane);
+      });
+      a.needsUpdate = true;
+    };
+    cars.place(0);
+  }
+
+  // ---- Fireflies along the forest path
+  const flies = [];
+  {
+    const n = small ? 40 : 80, fp = new Float32Array(n * 3), fc = [];
+    C.setHex(0xc9ff9c);
+    for (let i = 0; i < n; i++) {
+      const z = rr(6, 110);
+      flies.push({ x: pathX(z) + rr(-9, 9), y: rr(0.8, 5), z, ph: rnd() * 6.3, sp: rr(0.3, 0.9) });
+      fc.push(C.r, C.g, C.b);
+    }
+    flies.points = lights(fp, fc, 0.55);
+    flies.place = time => {
+      const a = flies.points.geometry.attributes.position;
+      flies.forEach((f, i) => a.setXYZ(i, f.x + Math.sin(time * f.sp + f.ph) * 1.4, f.y + Math.sin(time * f.sp * 1.7 + f.ph) * 0.6, f.z + Math.cos(time * f.sp + f.ph) * 1.4));
+      a.needsUpdate = true;
+    };
+    flies.place(0);
+  }
+
+  // ---- Camera journey, driven by scroll
+  const keys = [
+    { p: 0,    pos: [0, 3.2, 86],   look: [0, 3.8, 20] },
+    { p: 0.25, pos: [0, 3.2, 46],   look: [0, 3.2, -20] },
+    { p: 0.5,  pos: [0, 3.6, 7],    look: [0, -10, -140] },
+    { p: 0.75, pos: [0, 6.5, -3],   look: [0, -52, -125] },
+    { p: 1,    pos: [0, -24, -95],  look: [0, -58, -240] }
+  ];
+  const places = [[0.14, 'In the forest'], [0.4, 'On the path'], [0.64, 'At the cliff edge'], [0.88, 'Looking down at the city'], [2, 'Over the city']];
+  const placeEl = document.getElementById('place');
+  const ease = t => t * t * (3 - 2 * t);
+  const tPos = new T.Vector3(), tLook = new T.Vector3(), cPos = new T.Vector3(), cLook = new T.Vector3();
+  let mx = 0, my = 0, started = false;
+
+  const aim = () => {
+    const max = root.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    let i = 0; while (i < keys.length - 2 && p > keys[i + 1].p) i++;
+    const a = keys[i], b = keys[i + 1], t = ease(Math.min(1, Math.max(0, (p - a.p) / (b.p - a.p))));
+    tPos.set(a.pos[0] + (b.pos[0] - a.pos[0]) * t, a.pos[1] + (b.pos[1] - a.pos[1]) * t, a.pos[2] + (b.pos[2] - a.pos[2]) * t);
+    tLook.set(a.look[0] + (b.look[0] - a.look[0]) * t, a.look[1] + (b.look[1] - a.look[1]) * t, a.look[2] + (b.look[2] - a.look[2]) * t);
+    const inForest = Math.min(1, Math.max(0, (tPos.z - 8) / 22));
+    tPos.x += pathX(tPos.z) * inForest;
+    tLook.x += pathX(tPos.z - 25) * inForest + mx * 7;
+    tLook.y -= my * 4;
+    if (placeEl) { const label = places.find(q => p < q[0])[1]; if (placeEl.textContent !== label) placeEl.textContent = label; }
+  };
+  const draw = () => {
+    camera.position.copy(cPos); camera.lookAt(cLook);
+    heaven.position.copy(cPos);
+    renderer.render(scene, camera);
+    if (!started) { started = true; canvas.classList.add('ready'); }
+  };
+  const resize = () => {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    camera.fov = camera.aspect < 0.8 ? 70 : 55;
+    camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', () => { resize(); if (calm) { aim(); cPos.copy(tPos); cLook.copy(tLook); draw(); } });
+  resize(); aim(); cPos.copy(tPos); cLook.copy(tLook);
+
+  if (calm) {
+    // No continuous animation: the view still follows the scroll position, one frame at a time
+    addEventListener('scroll', () => { aim(); cPos.copy(tPos); cLook.copy(tLook); draw(); }, { passive: true });
+    draw();
+    return;
+  }
+
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
+  const clock = new T.Clock();
+  const tick = () => {
+    const time = clock.getElapsedTime();
+    aim();
+    cPos.lerp(tPos, 0.075); cLook.lerp(tLook, 0.075);
+    cPos.y += Math.sin(time * 0.8) * 0.004;
+    cars.place(time); flies.place(time);
+    draw();
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();

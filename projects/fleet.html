@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-Time Fleet Management Platform — Henok Yizelkal</title>
+<meta name="description" content="Case study: a real-time, multi-tenant fleet management platform taking GPS telemetry from Teltonika devices through Traccar, routing and simulation to a live dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Henok Yizelkal</a>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <nav id="menu" aria-label="Main">
+      <a href="../index.html#work" aria-current="page">Work</a>
+      <a href="../index.html#stack">Stack</a>
+      <a href="../about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill" href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="study">
+  <section class="hero">
+    <div class="wrap">
+      <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
+      <p class="eyebrow">Case study 01</p>
+      <h1>Real-Time Fleet Management Platform</h1>
+      <p class="lede" style="margin-top:24px">A multi-tenant platform that turns raw GPS telemetry from vehicle trackers into a live operational picture: tracking, trips, fuel, maintenance and driver scoring.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Sole Full-Stack Engineer</dd></div>
+        <div><dt>Scope</dt><dd>Web, backend, data, deployment</dd></div>
+        <div><dt>Users</dt><dd>Enterprise fleet operators</dd></div>
+        <div><dt>Type</dt><dd>Multi-tenant SaaS</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Overview &amp; role</h2>
+      <div class="prose">
+        <p>I was the <strong>sole full-stack engineer</strong> on the platform. I designed the data model, built the backend API and the live dashboard, integrated the tracking hardware, and ran the deployments.</p>
+        <p>The product covers live GPS tracking, trip history, fuel monitoring, maintenance, driver scoring and approval workflows for several client organisations on one installation.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>System problem</h2>
+      <div class="prose">
+        <p>Vehicles report positions continuously from hardware trackers, and operators need to trust what the map shows. Three things made that hard:</p>
+        <p><strong>Device data is raw.</strong> Trackers speak their own binary protocols and report positions, not trips, stops or routes.</p>
+        <p><strong>Tenants must never see each other's data.</strong> Each client organisation needs its own vehicles, modules and branding on shared infrastructure.</p>
+        <p><strong>Fuel figures disagreed.</strong> Four separate fuel calculations in the system gave conflicting answers for the same vehicle.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Architecture &amp; data flow</h2>
+      <figure class="diagram">
+        <div class="flow" role="img" aria-label="Data flow: Teltonika GPS devices send to Traccar, which feeds the backend API. The API uses OSRM and Valhalla for routing and SUMO with TraCI for simulation, stores data in PostgreSQL, and serves the live dashboard.">
+          <div class="node"><b>Teltonika GPS devices</b><small>in-vehicle trackers</small></div>
+          <div class="arrow"></div>
+          <div class="node"><b>Traccar</b><small>device gateway</small></div>
+          <div class="arrow"></div>
+          <div class="node hl"><b>Backend API</b><small>NestJS</small></div>
+          <div class="arrow"></div>
+          <div class="stack">
+            <div class="node"><b>OSRM / Valhalla</b><small>routing</small></div>
+            <div class="node"><b>SUMO / TraCI</b><small>simulation</small></div>
+          </div>
+          <div class="arrow"></div>
+          <div class="node"><b>PostgreSQL</b><small>system of record</small></div>
+          <div class="arrow"></div>
+          <div class="node hl"><b>Live dashboard</b><small>React</small></div>
+        </div>
+        <figcaption>Telemetry enters on the left and reaches operators on the right. The backend API is the only component that talks to every other part.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Key engineering decisions</h2>
+      <ol class="decisions">
+        <li><h3>Use Traccar as the device gateway</h3><p>Traccar already decodes tracker protocols, so the backend receives clean positions and my time went into product logic instead of protocol parsers.</p></li>
+        <li><h3>Enforce tenant isolation in the database</h3><p>Isolation is enforced with PostgreSQL Row-Level Security, so it does not depend on every query in application code getting it right.</p></li>
+        <li><h3>One fuel ledger as the source of truth</h3><p>I built a fuel-control engine for CAN-bus sensors (calibration, refuel and drain detection) feeding a single ledger that replaced the four conflicting calculations.</p></li>
+        <li><h3>Self-hosted routing engines</h3><p>OSRM and Valhalla run alongside the platform, so route calculations stay on the same infrastructure as the rest of the system.</p></li>
+        <li><h3>Simulated traffic for testing</h3><p>SUMO, driven through TraCI, produces vehicle movement on demand, so the pipeline can be exercised without waiting for real vehicles on the road.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Tech stack</h2>
+      <ul class="tags">
+        <li>TypeScript</li><li>React</li><li>NestJS</li><li>PostgreSQL</li><li>Row-Level Security</li><li>Traccar</li><li>Teltonika</li><li>OSRM</li><li>Valhalla</li><li>SUMO / TraCI</li><li>WebSockets</li><li>Docker</li><li>K3s</li>
+      </ul>
+      <p class="note" style="margin-top:28px"><strong>NDA-safe summary.</strong> This page describes architecture and engineering decisions only. Client names, data, screenshots and source code are intentionally left out.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap pager">
+      <a class="btn" href="../index.html#work">← All work</a>
+      <a class="btn primary" href="ccaas.html">Next: Contact Center →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Henok Yizelkal</span>
+    <nav aria-label="Footer">
+      <a href="../about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:henokyizelkal@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../script.js"></script>
+</body>
+</html>
