@@ -1,5 +1,6 @@
-// Home page 3D scene: a night forest on a cliff that looks down on a city.
-// Scrolling walks the camera along the path, out to the edge, then down over the city.
+// Home page 3D scene: a night forest on a tall cliff that looks down on a city.
+// Scrolling walks the camera along the path, out onto a rocky point, over the edge,
+// back to look at the cliff face, then down over the city.
 (() => {
   const root = document.documentElement;
   const canvas = document.getElementById('scene');
@@ -14,16 +15,21 @@
   const small = innerWidth < 720;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
 
-  const FOG = 0x0a1322, CITY_Y = -62;
+  const FOG = 0x0a1322, CITY_Y = -120, CITY_Z = -150;
   const scene = new T.Scene();
-  scene.fog = new T.FogExp2(FOG, 0.0031);
-  const camera = new T.PerspectiveCamera(55, 1, 0.1, 4000);
+  scene.fog = new T.FogExp2(FOG, 0.0023);
+  const camera = new T.PerspectiveCamera(55, 1, 0.1, 5000);
 
   // Seeded random, so the world is the same on every visit
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const rr = (a, b) => a + rnd() * (b - a);
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const pathX = z => Math.sin(z * 0.05) * 2.5;
+  // Where the plateau ends for a given x: a narrow rocky point in the middle,
+  // and two headlands that reach forward on either side to frame the view.
+  const edgeZ = x => -30 * Math.exp(-(x / 9) * (x / 9)) - 95 * sstep(85, 175, Math.abs(x)) + Math.sin(x * 0.3) * 1.5 + Math.sin(x * 0.11) * 3;
+  const lean = f => Math.pow(f, 1.4) * 20;   // the face spreads outward towards its foot
 
   // Soft round sprite used for every light
   const glow = (() => {
@@ -42,10 +48,11 @@
     scene.add(p);
     return p;
   };
+  const puff = (color, opacity, additive) => new T.Sprite(new T.SpriteMaterial({ map: glow, color, transparent: true, opacity, depthWrite: false, blending: additive ? T.AdditiveBlending : T.NormalBlending }));
 
   // ---- Sky, stars and moon (they travel with the camera)
   const heaven = new T.Group();
-  heaven.add(new T.Mesh(new T.SphereGeometry(3000, 32, 16), new T.ShaderMaterial({
+  heaven.add(new T.Mesh(new T.SphereGeometry(3600, 32, 16), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false,
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: [
@@ -62,72 +69,135 @@
   {
     const sp = [];
     for (let i = 0; i < (small ? 500 : 1100); i++) {
-      const u = rnd() * Math.PI * 2, v = Math.acos(rr(0.06, 1)), r = 2600;
+      const u = rnd() * Math.PI * 2, v = Math.acos(rr(0.06, 1)), r = 3200;
       sp.push(r * Math.sin(v) * Math.cos(u), r * Math.cos(v), r * Math.sin(v) * Math.sin(u));
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
     heaven.add(new T.Points(g, new T.PointsMaterial({ color: 0xcfe0ff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85 })));
-    const moon = new T.Mesh(new T.CircleGeometry(60, 40), new T.MeshBasicMaterial({ color: 0xe9f0fc, fog: false }));
-    moon.position.set(-760, 900, -2300); moon.lookAt(0, 0, 0);
-    const halo = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0x9cc4ff, transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending, fog: false }));
-    halo.position.copy(moon.position); halo.scale.set(620, 620, 1);
+    const moon = new T.Mesh(new T.CircleGeometry(72, 40), new T.MeshBasicMaterial({ color: 0xe9f0fc, fog: false }));
+    moon.position.set(-900, 1050, -2700); moon.lookAt(0, 0, 0);
+    const halo = puff(0x9cc4ff, 0.5, true);
+    halo.material.fog = false; halo.position.copy(moon.position); halo.scale.set(740, 740, 1);
     heaven.add(moon, halo);
   }
   scene.add(heaven);
 
-  // ---- Light
+  // ---- Light: cool moonlight from above, warm city glow from below
   scene.add(new T.HemisphereLight(0x8fb4ff, 0x080c12, 0.6));
-  const moonLight = new T.DirectionalLight(0xbfd4ff, 0.95);
+  const moonLight = new T.DirectionalLight(0xbfd4ff, 1.0);
   moonLight.position.set(-0.35, 0.6, -0.7);
   scene.add(moonLight);
-  const cityGlow = new T.PointLight(0xffb070, 0.9, 520);
-  cityGlow.position.set(0, -30, -130);
+  const cityGlow = new T.PointLight(0xffa860, 1.5, 900);
+  cityGlow.position.set(0, CITY_Y + 45, -230);
   scene.add(cityGlow);
 
-  // ---- Ground: forest plateau, cliff face, city floor
-  const flat = (color, o) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 1, flatShading: true }, o));
-  const plateau = new T.Mesh(new T.PlaneGeometry(900, 320), flat(0x0b1a16));
-  plateau.rotation.x = -Math.PI / 2; plateau.position.set(0, 0, 160);
-  const face = new T.Mesh(new T.BoxGeometry(900, 110, 12), flat(0x141a25));
-  face.position.set(0, -55, 6);
-  const floor = new T.Mesh(new T.PlaneGeometry(3200, 2200), flat(0x060910));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, CITY_Y, -900);
-  scene.add(plateau, face, floor);
-
+  const flat = (color, o) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 1, flatShading: true, side: T.DoubleSide }, o));
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
+
+  // ---- The plateau and its cliff face, both cut along edgeZ(x)
   {
-    const n = small ? 110 : 190;
+    const XS = []; for (let x = -480; x <= 480; x += 5) XS.push(x);
+    const ROWS = 14, tp = [], ti = [], fp = [], fc = [], fi = [];
+    XS.forEach((x, ci) => {
+      const e = edgeZ(x);
+      tp.push(x, 0, e, x, 0, 340);
+      if (ci < XS.length - 1) { const a = ci * 2; ti.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      for (let r = 0; r <= ROWS; r++) {
+        const f = r / ROWS, rim = r === 0;
+        fp.push(x + (rim ? 0 : rr(-1.6, 1.6)), CITY_Y * f + (rim || r === ROWS ? 0 : rr(-2.5, 2.5)), e - lean(f) + (rim ? 0 : rr(-3.4, 2.2)));
+        // alternating rock strata, slightly warmer and lighter lower down where the city lights it
+        C.setHSL(0.6 - f * 0.05, 0.16, (Math.floor(r / 2) % 2 ? 0.115 : 0.078) + rr(-0.012, 0.012));
+        fc.push(C.r, C.g, C.b);
+        if (ci < XS.length - 1 && r < ROWS) { const a = ci * (ROWS + 1) + r, b = a + 1, c = a + ROWS + 1, d = c + 1; fi.push(a, c, b, b, c, d); }
+      }
+    });
+    const top = new T.BufferGeometry();
+    top.setAttribute('position', new T.Float32BufferAttribute(tp, 3)); top.setIndex(ti); top.computeVertexNormals();
+    const wall = new T.BufferGeometry();
+    wall.setAttribute('position', new T.Float32BufferAttribute(fp, 3));
+    wall.setAttribute('color', new T.Float32BufferAttribute(fc, 3));
+    wall.setIndex(fi); wall.computeVertexNormals();
+    const floor = new T.Mesh(new T.PlaneGeometry(4200, 3000), flat(0x060910));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, CITY_Y, -1200);
+    scene.add(new T.Mesh(top, flat(0x0b1a16)), new T.Mesh(wall, flat(0xffffff, { vertexColors: true })), floor);
+  }
+
+  // ---- Boulders along the rim, crags on the face, scree at the foot
+  {
+    const n = small ? 150 : 280;
     const rocks = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), flat(0x1a2130), n);
     for (let i = 0; i < n; i++) {
-      const onEdge = i < n * 0.4;
-      const x = rr(-260, 260);
-      if (onEdge) { P.set(Math.abs(x) < 9 ? x + Math.sign(x || 1) * 12 : x, rr(-5, 0.2), rr(-2.5, 1.2)); S.setScalar(rr(1.8, 6)); }
-      else { P.set(x, rr(-60, -6), rr(-5, -0.5)); S.set(rr(5, 14), rr(5, 16), rr(3, 7)); }
+      let x = rr(-420, 420);
+      const kind = i % 4;
+      if (kind === 0) {            // rim
+        if (Math.abs(x) < 13) x += Math.sign(x || 1) * 16;
+        P.set(x, rr(-4, 0.4), edgeZ(x) + rr(-2, 1.5)); S.setScalar(rr(1.8, 6));
+      } else if (kind === 3) {     // scree
+        P.set(x, CITY_Y + rr(0, 5), edgeZ(x) - lean(1) - rr(2, 30)); S.set(rr(4, 13), rr(3, 9), rr(4, 13));
+      } else {                     // crags
+        const f = rr(0.08, 0.95);
+        P.set(x, CITY_Y * f, edgeZ(x) - lean(f) - rr(0, 3)); S.set(rr(5, 15), rr(6, 20), rr(3, 8));
+      }
       Q.setFromEuler(E.set(rnd() * 6, rnd() * 6, rnd() * 6));
       rocks.setMatrixAt(i, M.compose(P, Q, S));
     }
     scene.add(rocks);
   }
 
-  // ---- Forest: instanced low-poly pines, leaving a winding path and a clearing at the edge
+  // ---- Waterfall off the main wall, with mist where it lands
+  const fall = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+    const g = c.getContext('2d');
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = 'rgba(255,255,255,' + rr(0.08, 0.5).toFixed(2) + ')';
+      g.fillRect(rr(0, 62), rr(0, 256), rr(1, 3), rr(20, 90));
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(1, 3);
+    const x = -52, e = edgeZ(x), w = 5;
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute([x - w, 0.4, e - 0.6, x + w, 0.4, e - 0.6, x - w * 1.5, CITY_Y, e - lean(1) - 6, x + w * 1.5, CITY_Y, e - lean(1) - 6], 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2));
+    geo.setIndex([0, 2, 1, 1, 2, 3]);
+    scene.add(new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, color: 0xbfe0ff, transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide })));
+    const spray = puff(0xbcd8f5, 0.28, false);
+    spray.position.set(x, CITY_Y + 12, e - lean(1) - 10); spray.scale.set(90, 46, 1);
+    scene.add(spray);
+    return tex;
+  })();
+
+  // ---- Mist drifting below the rim, which is what makes the drop read as deep
+  const mist = [];
+  for (let i = 0; i < (small ? 7 : 13); i++) {
+    const m = puff(0x8fa9cc, rr(0.05, 0.11), false);
+    m.position.set(rr(-380, 380), rr(CITY_Y * 0.8, CITY_Y * 0.38), rr(-60, -190));
+    m.scale.set(rr(260, 460), rr(60, 120), 1);
+    m.userData.v = rr(1.5, 4) * (rnd() < 0.5 ? -1 : 1);
+    mist.push(m); scene.add(m);
+  }
+
+  // ---- Forest: instanced low-poly pines on the plateau and both headlands
   {
-    const n = small ? 280 : 560;
+    const n = small ? 340 : 760;
     const trunk = new T.CylinderGeometry(0.22, 0.34, 2.4, 5); trunk.translate(0, 1.2, 0);
     const tiers = [[2.2, 4.2, 4.1], [1.7, 3.6, 6.2], [1.1, 3.0, 8.1]].map(([r, h, y]) => { const g = new T.ConeGeometry(r, h, 7); g.translate(0, y, 0); return g; });
-    const leaf = flat(0xffffff);
-    const meshes = [new T.InstancedMesh(trunk, flat(0x241a13), n)].concat(tiers.map(g => new T.InstancedMesh(g, leaf, n)));
-    let i = 0, guard = 0;
-    while (i < n && guard++ < n * 20) {
-      const x = rr(-130, 130), z = rr(3, 210);
-      if (Math.abs(x - pathX(z)) < 4.6) continue;
-      if (z < 18 && Math.abs(x) < 17) continue;
-      const s = rr(0.8, 1.9);
+    const leaf = flat(0xffffff, { side: T.FrontSide });
+    const meshes = [new T.InstancedMesh(trunk, flat(0x241a13, { side: T.FrontSide }), n)].concat(tiers.map(g => new T.InstancedMesh(g, leaf, n)));
+    const plant = (i, x, z, s) => {
       P.set(x, 0, z); Q.setFromEuler(E.set(0, rnd() * 6.3, 0)); S.set(s, s * rr(0.9, 1.35), s);
       M.compose(P, Q, S);
       C.setHSL(rr(0.40, 0.47), rr(0.35, 0.5), rr(0.07, 0.13));
       meshes.forEach((m, k) => { m.setMatrixAt(i, M); if (k) m.setColorAt(i, C); });
-      i++;
+    };
+    plant(0, 6.5, -6, 1.1);     // a lone pine out on the point
+    let i = 1, guard = 0;
+    while (i < n && guard++ < n * 30) {
+      const x = rr(-330, 330), z = rr(-92, 220);
+      if (z < edgeZ(x) + 5) continue;
+      if (Math.abs(x - pathX(z)) < 4.6) continue;
+      if (z < 20 && Math.abs(x) < 18) continue;
+      plant(i++, x, z, rr(0.8, 1.9));
     }
     meshes.forEach(m => { m.count = i; scene.add(m); });
   }
@@ -136,26 +206,26 @@
   const cars = [];
   {
     const box = new T.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
-    const STEP = 15, COLS = 26, ROWS = 46, max = (COLS * 2 + 1) * ROWS;
-    const city = new T.InstancedMesh(box, flat(0xffffff, { roughness: 0.85 }), max);
+    const STEP = 15, COLS = 30, ROWS = 48, max = (COLS * 2 + 1) * ROWS;
+    const city = new T.InstancedMesh(box, flat(0xffffff, { roughness: 0.85, side: T.FrontSide }), max);
     const wp = [], wc = [], warm = [0xffd9a0, 0xffc47a, 0xfff1d6, 0xffe2b8, 0x9fd8ff, 0x38bdf8];
     let n = 0;
     for (let gx = -COLS; gx <= COLS; gx++) for (let gz = 0; gz < ROWS; gz++) {
       if (rnd() < (small ? 0.45 : 0.2)) continue;
-      const x = gx * STEP + rr(-2, 2), z = -70 - gz * STEP + rr(-2, 2);
-      const d = Math.hypot(x / 180, (z + 320) / 170);
-      const h = 5 + rnd() * 12 + Math.max(0, 1 - d) * rr(10, 36);
+      const x = gx * STEP + rr(-2, 2), z = CITY_Z - gz * STEP + rr(-2, 2);
+      const d = Math.hypot(x / 190, (z + 420) / 180);
+      const h = 5 + rnd() * 13 + Math.max(0, 1 - d) * rr(14, 60);
       const w = rr(6, 10.5), dp = rr(6, 10.5);
       P.set(x, CITY_Y, z); Q.identity(); S.set(w, h, dp);
       city.setMatrixAt(n, M.compose(P, Q, S));
       city.setColorAt(n, C.setHSL(0.61, 0.3, rr(0.035, 0.08)));
       n++;
-      const count = Math.floor(h * w * (small ? 0.08 : 0.17)) + 3;
+      const count = Math.floor(h * w * (small ? 0.07 : 0.15)) + 3;
       for (let k = 0; k < count; k++) {
         const f = rnd();
         let px, pz, py = CITY_Y + 1.2 + Math.floor(rr(0, (h - 1.5) / 1.6)) * 1.6;
-        if (f < 0.62) { px = x + Math.round(rr(-w / 2 + 0.8, w / 2 - 0.8) / 1.2) * 1.2; pz = z + dp / 2 + 0.25; }
-        else if (f < 0.9) { px = x + (rnd() < 0.5 ? -1 : 1) * (w / 2 + 0.25); pz = z + Math.round(rr(-dp / 2 + 0.8, dp / 2 - 0.8) / 1.2) * 1.2; }
+        if (f < 0.55) { px = x + Math.round(rr(-w / 2 + 0.8, w / 2 - 0.8) / 1.2) * 1.2; pz = z + dp / 2 + 0.25; }
+        else if (f < 0.82) { px = x + (rnd() < 0.5 ? -1 : 1) * (w / 2 + 0.25); pz = z + Math.round(rr(-dp / 2 + 0.8, dp / 2 - 0.8) / 1.2) * 1.2; }
         else { px = x + rr(-w / 3, w / 3); pz = z + rr(-dp / 3, dp / 3); py = CITY_Y + h + 0.3; }
         wp.push(px, py, pz);
         C.setHex(warm[Math.floor(rnd() * rnd() * warm.length)]).multiplyScalar(rr(0.7, 1));
@@ -164,34 +234,34 @@
     }
     city.count = n;
     scene.add(city);
-    lights(wp, wc, 2.7);
-    const haze = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0xffb070, transparent: true, opacity: 0.22, depthWrite: false, blending: T.AdditiveBlending }));
-    haze.position.set(0, CITY_Y + 30, -340); haze.scale.set(1100, 300, 1);
+    lights(wp, wc, 3.3);
+    const haze = puff(0xffb070, 0.24, true);
+    haze.position.set(0, CITY_Y + 40, -440); haze.scale.set(1400, 380, 1);
     scene.add(haze);
 
     // street lamps on the avenues between blocks
     const lp = [], lc = [];
     C.setHex(0xff9d4d);
-    for (let gx = -COLS; gx <= COLS; gx += 2) for (let z = -62; z > -70 - ROWS * STEP; z -= 9) { lp.push((gx + 0.5) * STEP, CITY_Y + 1, z); lc.push(C.r, C.g, C.b); }
-    for (let gz = 0; gz < ROWS; gz += 3) for (let x = -COLS * STEP; x < COLS * STEP; x += 9) { lp.push(x, CITY_Y + 1, -70 - (gz + 0.5) * STEP); lc.push(C.r, C.g, C.b); }
-    lights(lp, lc, 2.6);
+    for (let gx = -COLS; gx <= COLS; gx += 2) for (let z = CITY_Z + 8; z > CITY_Z - ROWS * STEP; z -= 9) { lp.push((gx + 0.5) * STEP, CITY_Y + 1, z); lc.push(C.r, C.g, C.b); }
+    for (let gz = 0; gz < ROWS; gz += 3) for (let x = -COLS * STEP; x < COLS * STEP; x += 9) { lp.push(x, CITY_Y + 1, CITY_Z - (gz + 0.5) * STEP); lc.push(C.r, C.g, C.b); }
+    lights(lp, lc, 3.4);
 
     // traffic
-    const cn = small ? 60 : 140, cp = new Float32Array(cn * 3), cc = [];
+    const cn = small ? 70 : 170, cp = new Float32Array(cn * 3), cc = [];
     for (let i = 0; i < cn; i++) {
       const alongZ = rnd() < 0.6, dir = rnd() < 0.5 ? -1 : 1;
       cars.push({ alongZ, dir, speed: rr(8, 20),
-        lane: alongZ ? (Math.floor(rr(-COLS / 2, COLS / 2)) * 2 + 0.5) * STEP + dir * 1.2 : -70 - (Math.floor(rr(0, ROWS / 3)) * 3 + 0.5) * STEP + dir * 1.2,
+        lane: alongZ ? (Math.floor(rr(-COLS / 2, COLS / 2)) * 2 + 0.5) * STEP + dir * 1.2 : CITY_Z - (Math.floor(rr(0, ROWS / 3)) * 3 + 0.5) * STEP + dir * 1.2,
         t: rnd() });
       C.setHex(dir > 0 ? 0xff4a4a : 0xf4f7ff); cc.push(C.r, C.g, C.b);
     }
-    cars.points = lights(cp, cc, 3.2);
+    cars.points = lights(cp, cc, 4);
     cars.span = { x: COLS * STEP * 2, z: ROWS * STEP };
     cars.place = time => {
       const a = cars.points.geometry.attributes.position;
       cars.forEach((c, i) => {
         const u = (((c.t + time * c.speed / 600 * c.dir) % 1) + 1) % 1;
-        if (c.alongZ) a.setXYZ(i, c.lane, CITY_Y + 0.8, -66 - u * cars.span.z);
+        if (c.alongZ) a.setXYZ(i, c.lane, CITY_Y + 0.8, CITY_Z + 4 - u * cars.span.z);
         else a.setXYZ(i, -cars.span.x / 2 + u * cars.span.x, CITY_Y + 0.8, c.lane);
       });
       a.needsUpdate = true;
@@ -220,13 +290,14 @@
 
   // ---- Camera journey, driven by scroll
   const keys = [
-    { p: 0,    pos: [0, 3.2, 86],   look: [0, 3.8, 20] },
-    { p: 0.25, pos: [0, 3.2, 46],   look: [0, 3.2, -20] },
-    { p: 0.5,  pos: [0, 3.6, 7],    look: [0, -10, -140] },
-    { p: 0.75, pos: [0, 6.5, -3],   look: [0, -52, -125] },
-    { p: 1,    pos: [0, -24, -95],  look: [0, -58, -240] }
+    { p: 0,    pos: [0, 3.2, 86],     look: [0, 3.8, 20] },      // deep in the forest
+    { p: 0.25, pos: [0, 3.2, 46],     look: [0, 3.2, -20] },     // along the path
+    { p: 0.46, pos: [0, 3.4, -9],     look: [0, -14, -230] },    // out onto the point, city ahead
+    { p: 0.6,  pos: [0, 6, -33],      look: [0, -112, -78] },     // at the tip, leaning over the drop
+    { p: 0.78, pos: [125, 34, -235], look: [-42, -52, 0] },    // off the edge, turned back to the cliff
+    { p: 1,    pos: [24, -78, -300],  look: [0, -114, -520] }    // gliding down over the city
   ];
-  const places = [[0.14, 'In the forest'], [0.4, 'On the path'], [0.64, 'At the cliff edge'], [0.88, 'Looking down at the city'], [2, 'Over the city']];
+  const places = [[0.14, 'In the forest'], [0.38, 'On the path'], [0.55, 'At the cliff edge'], [0.68, 'Looking down at the city'], [0.89, 'Off the edge'], [2, 'Over the city']];
   const placeEl = document.getElementById('place');
   const ease = t => t * t * (3 - 2 * t);
   const tPos = new T.Vector3(), tLook = new T.Vector3(), cPos = new T.Vector3(), cLook = new T.Vector3();
@@ -243,7 +314,7 @@
     tPos.x += pathX(tPos.z) * inForest;
     tLook.x += pathX(tPos.z - 25) * inForest + mx * 7;
     tLook.y -= my * 4;
-    if (placeEl) { const label = places.find(q => p < q[0])[1]; if (placeEl.textContent !== label) placeEl.textContent = label; }
+    if (placeEl) { placeEl.parentElement.style.opacity = p > 0.965 ? 0 : 1; const label = places.find(q => p < q[0])[1]; if (placeEl.textContent !== label) placeEl.textContent = label; }
   };
   const draw = () => {
     camera.position.copy(cPos); camera.lookAt(cLook);
@@ -269,12 +340,16 @@
 
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
   const clock = new T.Clock();
+  let last = 0;
   const tick = () => {
-    const time = clock.getElapsedTime();
+    const time = clock.getElapsedTime(), dt = Math.min(0.1, time - last); last = time;
     aim();
-    cPos.lerp(tPos, 0.075); cLook.lerp(tLook, 0.075);
+    const k = 1 - Math.exp(-dt * 4.2);
+    cPos.lerp(tPos, k); cLook.lerp(tLook, k);
     cPos.y += Math.sin(time * 0.8) * 0.004;
     cars.place(time); flies.place(time);
+    fall.offset.y = (time * 0.55) % 1;
+    mist.forEach(m => { m.position.x += m.userData.v * dt; if (m.position.x > 420) m.position.x = -420; if (m.position.x < -420) m.position.x = 420; });
     draw();
     requestAnimationFrame(tick);
   };
