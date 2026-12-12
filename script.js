@@ -44,7 +44,7 @@
       .catch(() => {
         cv.textContent = 'CV available on request';
         cv.removeAttribute('download');
-        cv.setAttribute('href', 'mailto:henokyizelkal@gmail.com?subject=CV%20request');
+        cv.setAttribute('href', 'mailto:henyize@outlook.com?subject=CV%20request');
       });
   }
 
