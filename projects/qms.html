@@ -34,7 +34,7 @@
       <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
       <p class="eyebrow">Case study 03</p>
       <h1>Offline-First Queue Management System</h1>
-      <p class="lede" style="margin-top:24px">A multi-tenant queueing system for customer-facing branches. It keeps serving customers when the connection drops, and syncs safely when it comes back.</p>
+      <p class="lede" style="margin-top:24px">Queueing for customer-facing branches, shared by several organisations. When the connection drops the branch keeps serving customers, and when it returns the data merges without loss.</p>
       <dl class="meta">
         <div><dt>Role</dt><dd>Full-Stack Engineer</dd></div>
         <div><dt>Scope</dt><dd>Backend, sync, admin portal</dd></div>
@@ -97,6 +97,17 @@
         <li><h3>Build multi-tenancy into the queues</h3><p>Queues belong to a tenant from the start, so several organisations can share one installation.</p></li>
         <li><h3>Redesign the admin portal</h3><p>The admin portal was fully redesigned in React and MUI for the people who configure and monitor branches.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What the design gives you</h2>
+      <dl class="facts wide">
+        <div><dt>No waiting on the network</dt><dd>every queue action is written locally first, so an outage doesn't stop the line</dd></div>
+        <div><dt>Clean merges</dt><dd>offline work syncs to the server with conflict handling when the link returns</dd></div>
+        <div><dt>Tamper-evident history</dt><dd>a changed or deleted audit record breaks the hash chain and shows up</dd></div>
+      </dl>
     </div>
   </section>
 

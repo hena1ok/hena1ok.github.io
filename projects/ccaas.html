@@ -34,7 +34,7 @@
       <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
       <p class="eyebrow">Case study 02</p>
       <h1>Multi-Tenant Contact Center (CCaaS)</h1>
-      <p class="lede" style="margin-top:24px">A contact-center-as-a-service platform: several organisations take and make calls over SIP and WebRTC on shared infrastructure, each with its own agents, analytics and recordings.</p>
+      <p class="lede" style="margin-top:24px">Several organisations run their call centers on one shared platform. Calls arrive from phone trunks and from browsers, and each organisation keeps its own agents, reports and recordings.</p>
       <dl class="meta">
         <div><dt>Role</dt><dd>Full-Stack Engineer</dd></div>
         <div><dt>Scope</dt><dd>Control plane, events, analytics</dd></div>
@@ -58,7 +58,7 @@
     <div class="wrap">
       <h2>System problem</h2>
       <div class="prose">
-        <p>A contact center has to do two very different jobs at once.</p>
+        <p>A contact center has to do two very different jobs at once, for many organisations, without either job slowing the other.</p>
         <p><strong>Voice is real-time.</strong> Calls arrive over SIP trunks and from browsers over WebRTC, often from behind firewalls and NAT, and audio cannot wait.</p>
         <p><strong>Reporting is heavy.</strong> Supervisors want analytics over every call event, and recordings have to be stored and found later.</p>
         <p><strong>Everything is per tenant.</strong> Each organisation's agents, call data and recordings must stay separate on shared infrastructure.</p>
@@ -104,6 +104,17 @@
         <li><h3>Use a columnar store for analytics</h3><p>Call events land in ClickHouse, which is built for aggregating large volumes of events, so reporting queries stay off the transactional path.</p></li>
         <li><h3>Store recordings as objects</h3><p>Recordings go to MinIO, a self-hosted S3-compatible object store, which keeps large audio files out of the databases.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What the design gives you</h2>
+      <dl class="facts wide">
+        <div><dt>Calls come first</dt><dd>analytics and recording storage can lag or restart without touching a live call</dd></div>
+        <div><dt>Product changes stay safe</dt><dd>tenants, agents and configuration change in the control plane, away from the media path</dd></div>
+        <div><dt>Reports stay fast</dt><dd>heavy queries run on a columnar store, off the transactional path</dd></div>
+      </dl>
     </div>
   </section>
 

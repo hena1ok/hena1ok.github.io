@@ -34,8 +34,8 @@
       <p class="eyebrow">About</p>
       <h1>Engineering background</h1>
       <div class="prose" style="margin-top:28px">
-        <p class="lede">I'm a full-stack software engineer based in Addis Ababa. I build systems that have to keep working in production: live vehicle telemetry, multi-tenant platforms, and software for branches with unreliable connectivity.</p>
-        <p>My work spans web, mobile, backend, data and infrastructure. I'm most useful on small teams, where one engineer needs to carry a feature from the first schema migration to the deployed release.</p>
+        <p class="lede">I'm a full-stack software engineer in Addis Ababa. For the past year I built and ran a fleet-management platform and an event-transport platform, from the database to the mobile apps to the servers they run on.</p>
+        <p>I do my best work on small teams that need one engineer to carry a feature from the first schema migration to the deployed release, and to stay responsible for it once it is live.</p>
       </div>
       <div class="links" style="margin-top:32px">
         <a class="btn primary" href="Henok-Yizelkal-CV.pdf" download data-cv>Download CV</a>
@@ -48,9 +48,10 @@
     <div class="wrap">
       <div class="head"><h2>How I work</h2></div>
       <ol class="steps">
-        <li><h3>Own the whole path</h3><p>I take a feature from database schema through API, web and mobile clients, to Docker and K3s deployment.</p></li>
-        <li><h3>Ship alongside QA</h3><p>I work closely with QA teams, so what reaches production has been tested by someone other than me.</p></li>
-        <li><h3>Put rules where they hold</h3><p>Where it matters, I enforce guarantees such as tenant isolation in the database, not only in application code.</p></li>
+        <li><h3>One engineer, schema to release</h3><p>On the fleet platform I owned the database design, the NestJS services, the web dashboard, the mobile apps and the k3s deployment.</p></li>
+        <li><h3>Guarantees live in the database</h3><p>Tenant isolation is enforced by PostgreSQL Row-Level Security, so one missed filter in application code cannot leak another customer's data.</p></li>
+        <li><h3>One source of truth</h3><p>When four fuel calculations disagreed, I replaced them with a single ledger instead of adding a fifth.</p></li>
+        <li><h3>Tested by someone else</h3><p>I write unit and browser tests and ship alongside a QA team, so a release doesn't rest on my own checking.</p></li>
       </ol>
     </div>
   </section>
@@ -61,7 +62,15 @@
       <div class="rows">
         <div class="row">
           <span class="when">Oct 2025 – Dec 2026</span>
-          <div><h3>Software Engineer · Lemat Technology</h3><p>Fleet-management and event-transport platforms: multi-tenant SaaS, real-time GPS telemetry, fuel analytics, React Native apps and CI/CD on self-hosted Linux and Kubernetes.</p></div>
+          <div><h3>Software Engineer · Lemat Technology</h3><p>Fleet-management and event-transport platforms for enterprise fleets and large international conferences.</p>
+            <ul class="did">
+              <li>Built and operated a multi-tenant fleet-management SaaS: live GPS tracking, trips, fuel, maintenance, driver scoring and approval workflows.</li>
+              <li>Designed the multi-organisation model, with tenant memberships, an organisation switcher, and per-tenant modules and branding, enforced by PostgreSQL Row-Level Security.</li>
+              <li>Built a fuel-control engine for CAN-bus sensors and a fuel ledger that replaced four conflicting calculations.</li>
+              <li>Built an event-transport platform for conference delegates: a 90-bus timetable, 25 routes, 160+ hotels, live dispatch and a partner-API integration.</li>
+              <li>Shipped Driver, Manager and Delegate apps in React Native, released through signed Jenkins pipelines.</li>
+              <li>Migrated backends from Supabase edge functions to NestJS, and managed CI/CD, Docker and k3s on self-hosted servers.</li>
+            </ul></div>
         </div>
         <div class="row">
           <span class="when">Internship</span>
@@ -77,11 +86,39 @@
 
   <section>
     <div class="wrap narrow">
+      <div class="head"><h2>Other delivered work</h2></div>
+      <div class="rows">
+        <div class="row">
+          <span class="when">Public transport</span>
+          <div><h3>Intelligent transport system</h3><p>Platform design and build for a large urban public-transport programme, including fare collection and a control room.</p></div>
+        </div>
+        <div class="row">
+          <span class="when">Emergency services</span>
+          <div><h3>Fleet app for a city fire service</h3><p>A fleet application for emergency vehicles, delivered with Android builds.</p></div>
+        </div>
+        <div class="row">
+          <span class="when">Non-profit</span>
+          <div><h3>Organisation website and back office</h3><p>Migrated from WordPress to a self-hosted Next.js and Node.js site with an admin back office.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap narrow">
       <div class="head"><h2>Education</h2></div>
       <div class="rows">
         <div class="row">
           <time datetime="2025-10">Oct 2025</time>
           <div><h3>BSc in Software Engineering, with distinction</h3><p>HiLCoE School of Computer Science and Technology</p></div>
+        </div>
+        <div class="row">
+          <span class="when">Certificates</span>
+          <div><h3>Introduction to Cybersecurity · Python for Everybody</h3><p>Cisco Networking Academy · University of Michigan (Coursera)</p></div>
+        </div>
+        <div class="row">
+          <span class="when">Languages</span>
+          <div><h3>English and Amharic</h3><p>English at professional level, Amharic as a native speaker.</p></div>
         </div>
       </div>
     </div>

@@ -34,10 +34,10 @@
       <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
       <p class="eyebrow">Case study 01</p>
       <h1>Real-Time Fleet Management Platform</h1>
-      <p class="lede" style="margin-top:24px">A multi-tenant platform that turns raw GPS telemetry from vehicle trackers into a live operational picture: tracking, trips, fuel, maintenance and driver scoring.</p>
+      <p class="lede" style="margin-top:24px">One installation serves several enterprise fleets. It turns raw GPS and fuel-sensor data from vehicle trackers into something an operator can act on: where every vehicle is, what each trip cost, and when fuel left the tank.</p>
       <dl class="meta">
         <div><dt>Role</dt><dd>Sole Full-Stack Engineer</dd></div>
-        <div><dt>Scope</dt><dd>Web, backend, data, deployment</dd></div>
+        <div><dt>Scope</dt><dd>Web, mobile, backend, data, deployment</dd></div>
         <div><dt>Users</dt><dd>Enterprise fleet operators</dd></div>
         <div><dt>Type</dt><dd>Multi-tenant SaaS</dd></div>
       </dl>
@@ -48,8 +48,8 @@
     <div class="wrap">
       <h2>Overview &amp; role</h2>
       <div class="prose">
-        <p>I was the <strong>sole full-stack engineer</strong> on the platform. I designed the data model, built the backend API and the live dashboard, integrated the tracking hardware, and ran the deployments.</p>
-        <p>The product covers live GPS tracking, trip history, fuel monitoring, maintenance, driver scoring and approval workflows for several client organisations on one installation.</p>
+        <p>I was the <strong>sole full-stack engineer</strong> on the platform. I designed the data model, built the backend API and the live dashboard, integrated the tracking hardware, shipped the mobile apps, and ran the deployments.</p>
+        <p>The product covers live GPS tracking, trip history, fuel monitoring, maintenance, driver scoring and approval workflows. Each client organisation has its own members, modules and branding, and staff who belong to more than one organisation switch between them.</p>
       </div>
     </div>
   </section>
@@ -98,6 +98,7 @@
         <li><h3>Use Traccar as the device gateway</h3><p>Traccar already decodes tracker protocols, so the backend receives clean positions and my time went into product logic instead of protocol parsers.</p></li>
         <li><h3>Enforce tenant isolation in the database</h3><p>Isolation is enforced with PostgreSQL Row-Level Security, so it does not depend on every query in application code getting it right.</p></li>
         <li><h3>One fuel ledger as the source of truth</h3><p>I built a fuel-control engine for CAN-bus sensors (calibration, refuel and drain detection) feeding a single ledger that replaced the four conflicting calculations.</p></li>
+        <li><h3>Move the backend off edge functions</h3><p>The backend started as Supabase edge functions. I migrated it to NestJS services, which gave the growing product logic one codebase to live in and to test.</p></li>
         <li><h3>Self-hosted routing engines</h3><p>OSRM and Valhalla run alongside the platform, so route calculations stay on the same infrastructure as the rest of the system.</p></li>
         <li><h3>Simulated traffic for testing</h3><p>SUMO, driven through TraCI, produces vehicle movement on demand, so the pipeline can be exercised without waiting for real vehicles on the road.</p></li>
       </ol>
@@ -106,9 +107,20 @@
 
   <section>
     <div class="wrap">
+      <h2>What shipped</h2>
+      <dl class="facts wide">
+        <div><dt>4 → 1</dt><dd>conflicting fuel calculations replaced by a single fuel ledger</dd></div>
+        <div><dt>3 mobile apps</dt><dd>for drivers, managers and delegates, with turn-by-turn navigation and push-to-talk</dd></div>
+        <div><dt>Database-level isolation</dt><dd>every tenant's data separated by PostgreSQL Row-Level Security</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
       <h2>Tech stack</h2>
       <ul class="tags">
-        <li>TypeScript</li><li>React</li><li>NestJS</li><li>PostgreSQL</li><li>Row-Level Security</li><li>Traccar</li><li>Teltonika</li><li>OSRM</li><li>Valhalla</li><li>SUMO / TraCI</li><li>WebSockets</li><li>Docker</li><li>K3s</li>
+        <li>TypeScript</li><li>React</li><li>React Native</li><li>NestJS</li><li>PostgreSQL</li><li>Row-Level Security</li><li>Traccar</li><li>Teltonika</li><li>OSRM</li><li>Valhalla</li><li>SUMO / TraCI</li><li>WebSockets</li><li>Jenkins</li><li>Docker</li><li>K3s</li>
       </ul>
       <p class="note" style="margin-top:28px"><strong>NDA-safe summary.</strong> This page describes architecture and engineering decisions only. Client names, data, screenshots and source code are intentionally left out.</p>
     </div>
