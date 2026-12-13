@@ -373,3 +373,7 @@ main,footer,.nav{transition:opacity .35s}
 .sub .hero>.wrap{position:relative;z-index:1}
 .sub main section:not(.hero){background:rgba(11,15,23,.88)}
 .sub .hero+section{border-top:0}
+
+/* ---------- Mobile polish: easier tap target, tidy two-line badge ---------- */
+@media(max-width:1000px){.hud-btn{font-size:12px;min-height:36px;padding:0 14px}}
+@media(max-width:640px){.badge{border-radius:14px;align-items:flex-start;line-height:1.45}.badge i{margin-top:.45em}}
