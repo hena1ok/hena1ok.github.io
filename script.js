@@ -12,6 +12,12 @@
       const open = menu.classList.toggle('open');
       btn.setAttribute('aria-expanded', String(open));
     });
+    // links that scroll within the page don't reload it, so close the menu ourselves
+    menu.addEventListener('click', e => {
+      if (!e.target.closest('a')) return;
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
     menu.addEventListener('click', e => {
       if (e.target.closest('a')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
     });
