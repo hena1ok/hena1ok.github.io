@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Learning Maze Agent — Henok Yizelkal</title>
+<meta name="description" content="Live demo: a maze agent driven by a single-layer perceptron that updates its weights after every move. Watch its inputs, outputs and weights change as it plays.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Henok Yizelkal">
+<meta property="og:title" content="Self-Learning Maze Agent — Henok Yizelkal">
+<meta property="og:description" content="Live demo: a maze agent driven by a single-layer perceptron that updates its weights after every move. Watch its inputs, outputs and weights change as it plays.">
+<meta property="og:url" content="https://hena1ok.github.io/projects/perceptron.html">
+<meta property="og:image" content="https://hena1ok.github.io/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Henok Yizelkal, Full-Stack Software Engineer: portfolio home page over a night forest scene">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0F17">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body class="sub" data-view="forest">
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Henok Yizelkal</a>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <nav id="menu" aria-label="Main">
+      <a href="../index.html#approach">Approach</a>
+      <a href="../index.html#work" aria-current="page">Work</a>
+      <a href="../index.html#stack">Stack</a>
+      <a href="../about.html">About</a>
+      <a class="pill" href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="study">
+  <section class="hero short">
+    <div class="wrap">
+      <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
+      <p class="eyebrow">Live demo · Personal project</p>
+      <h1>Self-Learning Maze Agent</h1>
+      <p class="lede" style="margin-top:24px">A single-layer perceptron steers the blue agent through the maze. It collects the lights, keeps away from the red chasers, and adjusts its weights after every move. It is running in your browser right now.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="lab">
+        <div class="board">
+          <canvas id="agent" role="img" aria-label="A 15 by 15 maze. A blue agent moves through corridors collecting small lights while four red chasers wander the maze."></canvas>
+          <div class="controls">
+            <button class="btn primary" id="agent-play" type="button" aria-pressed="true">Pause</button>
+            <button class="btn" id="agent-restart" type="button">Restart run</button>
+            <span class="seg" role="group" aria-label="Speed">
+              <button type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" data-speed="4" aria-pressed="false">4×</button>
+              <button type="button" data-speed="20" aria-pressed="false">20×</button>
+            </span>
+            <button class="btn" id="agent-forget" type="button">Reset weights</button>
+          </div>
+          <dl class="tally">
+            <div><dt>Score</dt><dd id="agent-score">0</dd></div>
+            <div><dt>Run</dt><dd id="agent-run">1</dd></div>
+            <div><dt>Moves</dt><dd id="agent-moves">0</dd></div>
+            <div><dt>Best score</dt><dd id="agent-best">0</dd></div>
+            <div><dt>Mazes cleared</dt><dd id="agent-cleared">0</dd></div>
+          </dl>
+        </div>
+
+        <div class="brain">
+          <h2>Inside the perceptron</h2>
+          <h3>Inputs <small>what it sees this move</small></h3>
+          <div class="bars" id="agent-in"></div>
+          <h3>Outputs <small>its preference for each direction</small></h3>
+          <div class="bars" id="agent-out"></div>
+          <p class="hint" id="agent-note">Last move: highest-scoring direction</p>
+          <h3>Weights <small>6 inputs × 4 directions, updated every move</small></h3>
+          <div class="wgrid" id="agent-w"></div>
+          <p class="hint"><i class="k pos"></i>positive <i class="k neg"></i>negative · stronger colour means a larger weight</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>How it decides</h2>
+      <ol class="decisions">
+        <li><h3>Six inputs</h3><p>The distance to the nearest chaser, the current score, and one flag for each neighbouring cell that is a wall.</p></li>
+        <li><h3>Four outputs</h3><p>One sigmoid output per direction. Each is a number between 0 and 1 that says how much the perceptron favours that move.</p></li>
+        <li><h3>Scoring a move</h3><p>The perceptron's output is one term. Added to it are a bonus for lights on that path up to four cells ahead, a penalty for moving within three cells of a chaser, and a small penalty for turning straight back.</p></li>
+        <li><h3>Learning after every move</h3><p>The reward is 1 for collecting a light, plus a share for ending up with more open directions. The weights for the chosen direction move towards that reward, at a learning rate of 0.1.</p></li>
+        <li><h3>A little exploration</h3><p>Three moves in a hundred are random, so the agent keeps trying directions it would otherwise ignore.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What to take from it</h2>
+      <div class="prose">
+        <p>This is a small model on purpose. A single layer cannot plan a route, so most of the agent's skill comes from the look-ahead and avoidance terms, and the perceptron nudges the choice between otherwise similar moves. Watching the weights drift while it plays makes that division of labour visible.</p>
+        <p>The original is a Python project built with NumPy and Pygame. This page is a JavaScript port of the same decision and learning logic, drawn to match this site.</p>
+      </div>
+      <ul class="tags" style="margin-top:20px">
+        <li>Python</li><li>NumPy</li><li>Pygame</li><li>Perceptron</li><li>Online learning</li><li>JavaScript port</li>
+      </ul>
+      <div class="links" style="margin-top:28px">
+        <a class="btn" href="https://github.com/hena1ok/PacMan_Perceptron" target="_blank" rel="noopener">Python source on GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap pager">
+      <a class="btn" href="qms.html">← Queue Management</a>
+      <a class="btn primary" href="../index.html#contact">Contact me →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Henok Yizelkal</span>
+    <nav aria-label="Footer">
+      <a href="../about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/henok-yizelkal-49053a3a4" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:henyize@outlook.com">Email</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../scene.js"></script>
+<script src="../script.js"></script>
+<script src="../agent.js"></script>
+</body>
+</html>
