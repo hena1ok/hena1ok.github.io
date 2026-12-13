@@ -333,6 +333,7 @@
 
   const ease = t => t * t * (3 - 2 * t);
   const tPos = new T.Vector3(), tLook = new T.Vector3(), cPos = new T.Vector3(), cLook = new T.Vector3(), dir = new T.Vector3();
+  const avoid = Array.from(document.querySelectorAll('.facts, .cue'));
   let mx = 0, my = 0, started = false;
 
   const aim = () => {
@@ -349,6 +350,9 @@
     const label = places.find(q => p < q[0])[1];
     if (placeEl.textContent !== label) placeEl.textContent = label;
     hud.classList.toggle('lift', p > 0.965);   // keep clear of the footer at the very end
+    // step aside while the pill would sit on top of the hero facts or the scroll hint
+    const hr = hud.getBoundingClientRect();
+    hud.classList.toggle('tuck', avoid.some(el => { const r = el.getBoundingClientRect(); return r.left < hr.right && r.right > hr.left && r.top < hr.bottom + 8 && r.bottom > hr.top - 8; }));
   };
 
   // ---- Free look: the visitor takes the camera

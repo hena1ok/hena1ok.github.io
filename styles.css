@@ -340,3 +340,29 @@ main,footer,.nav{transition:opacity .35s}
 .did{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .did li{position:relative;padding-left:18px;font-size:15px;line-height:1.55;color:var(--mut)}
 .did li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--acc);opacity:.75}
+
+/* ---------- Keep the location pill clear of the hero facts ---------- */
+.journey .chapter.first{padding-bottom:120px}
+@media(max-width:1000px){
+  .hud{right:14px;bottom:12px;gap:8px;padding:4px 4px 4px 12px;font-size:11px}
+  .hud-btn{min-height:30px;padding:0 12px;font-size:11px}
+}
+@media(max-width:640px){
+  .journey .chapter.first{padding-bottom:96px}
+  .hud{padding:4px}
+  .hud>i,.hud>#place{display:none}
+}
+
+/* ---------- Night-sky gradient behind the canvas: what shows if WebGL is unavailable or still loading ---------- */
+.home,.sub{
+  background-color:#070b14;
+  background-image:
+    radial-gradient(120% 55% at 50% 108%,rgba(255,168,96,.2),rgba(255,168,96,0) 62%),
+    radial-gradient(60% 40% at 22% 8%,rgba(156,196,255,.16),rgba(156,196,255,0) 70%),
+    linear-gradient(#04060b 0%,#0a1322 46%,#15253d 78%,#0d1626 100%);
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+}
+.no3d .home footer,.no3d .sub footer{background:rgba(8,12,20,.9)}
+.hud.tuck{opacity:0;pointer-events:none}
+.cue{width:fit-content}
