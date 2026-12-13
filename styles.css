@@ -366,3 +366,10 @@ main,footer,.nav{transition:opacity .35s}
 .no3d .home footer,.no3d .sub footer{background:rgba(8,12,20,.9)}
 .hud.tuck{opacity:0;pointer-events:none}
 .cue{width:fit-content}
+
+/* ---------- Inner pages: fade the hero into the content panels, no hard seam ---------- */
+.sub .hero{position:relative}
+.sub .hero::after{display:block;content:"";position:absolute;inset:auto 0 0 0;top:auto;left:0;width:auto;height:min(46vh,340px);translate:none;transition:none;background:linear-gradient(rgba(11,15,23,0),rgba(11,15,23,.55) 55%,rgba(11,15,23,.88));pointer-events:none;z-index:0}
+.sub .hero>.wrap{position:relative;z-index:1}
+.sub main section:not(.hero){background:rgba(11,15,23,.88)}
+.sub .hero+section{border-top:0}
