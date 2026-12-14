@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Self-Learning Maze Agent — Henok Yizelkal</title>
-<meta name="description" content="Live demo: a maze agent driven by a single-layer perceptron that updates its weights after every move. Watch its inputs, outputs and weights change as it plays.">
+<meta name="description" content="Live demo: a neural network learns to play a maze in your browser. Switch between one, two and three layers, watch it train, or play the maze yourself.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Henok Yizelkal">
 <meta property="og:title" content="Self-Learning Maze Agent — Henok Yizelkal">
-<meta property="og:description" content="Live demo: a maze agent driven by a single-layer perceptron that updates its weights after every move. Watch its inputs, outputs and weights change as it plays.">
+<meta property="og:description" content="Live demo: a neural network learns to play a maze in your browser. Switch between one, two and three layers, watch it train, or play the maze yourself.">
 <meta property="og:url" content="https://hena1ok.github.io/projects/perceptron.html">
 <meta property="og:image" content="https://hena1ok.github.io/preview.png">
 <meta property="og:image:width" content="1200">
@@ -46,7 +46,7 @@
       <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
       <p class="eyebrow">Live demo · Personal project</p>
       <h1>Self-Learning Maze Agent</h1>
-      <p class="lede" style="margin-top:24px">A single-layer perceptron steers the blue agent through the maze. It collects the lights, keeps away from the red chasers, and adjusts its weights after every move. It is running in your browser right now.</p>
+      <p class="lede" style="margin-top:18px">A small neural network steers the blue agent. It learns from reward alone: collect the lights, stay clear of the red chasers. Watch it train, change how many layers it has, or play the maze yourself.</p>
     </div>
   </section>
 
@@ -54,36 +54,68 @@
     <div class="wrap">
       <div class="lab">
         <div class="board">
-          <canvas id="agent" role="img" aria-label="A 15 by 15 maze. A blue agent moves through corridors collecting small lights while four red chasers wander the maze."></canvas>
+          <div class="bhead">
+            <span class="seg" role="group" aria-label="Who plays">
+              <button type="button" data-mode="auto" aria-pressed="true">Watch the network</button>
+              <button type="button" data-mode="manual" aria-pressed="false">Play yourself</button>
+            </span>
+            <span class="status" id="agent-status" aria-live="polite"></span>
+          </div>
+          <canvas id="agent" role="img" aria-label="A 15 by 15 maze. A blue agent moves through corridors collecting small lights while three red chasers wander the maze."></canvas>
+          <div class="dpad" id="agent-pad" hidden>
+            <button type="button" data-dir="3" aria-label="Up">↑</button>
+            <button type="button" data-dir="2" aria-label="Left">←</button>
+            <button type="button" data-dir="1" aria-label="Down">↓</button>
+            <button type="button" data-dir="0" aria-label="Right">→</button>
+          </div>
           <div class="controls">
             <button class="btn primary" id="agent-play" type="button" aria-pressed="true">Pause</button>
             <button class="btn" id="agent-restart" type="button">Restart run</button>
-            <span class="seg" role="group" aria-label="Speed">
-              <button type="button" data-speed="1" aria-pressed="true">1×</button>
-              <button type="button" data-speed="4" aria-pressed="false">4×</button>
-              <button type="button" data-speed="20" aria-pressed="false">20×</button>
+            <span class="sp">Speed
+              <span class="seg num" role="group" aria-label="Speed">
+                <button type="button" data-speed="1" aria-pressed="true">1×</button>
+                <button type="button" data-speed="5" aria-pressed="false">5×</button>
+                <button type="button" data-speed="25" aria-pressed="false">25×</button>
+                <button type="button" data-speed="100" aria-pressed="false">100×</button>
+              </span>
             </span>
-            <button class="btn" id="agent-forget" type="button">Reset weights</button>
           </div>
           <dl class="tally">
             <div><dt>Score</dt><dd id="agent-score">0</dd></div>
+            <div><dt>Lights left</dt><dd id="agent-left">0</dd></div>
+            <div><dt>Best</dt><dd id="agent-best">0</dd></div>
             <div><dt>Run</dt><dd id="agent-run">1</dd></div>
-            <div><dt>Moves</dt><dd id="agent-moves">0</dd></div>
-            <div><dt>Best score</dt><dd id="agent-best">0</dd></div>
-            <div><dt>Mazes cleared</dt><dd id="agent-cleared">0</dd></div>
+            <div><dt>Cleared</dt><dd id="agent-cleared">0</dd></div>
           </dl>
         </div>
 
         <div class="brain">
-          <h2>Inside the perceptron</h2>
-          <h3>Inputs <small>what it sees this move</small></h3>
-          <div class="bars" id="agent-in"></div>
-          <h3>Outputs <small>its preference for each direction</small></h3>
+          <div class="bhead">
+            <h2>Inside the network</h2>
+            <span class="seg" role="group" aria-label="Network depth">
+              <button type="button" data-layers="1" aria-pressed="false">1 layer</button>
+              <button type="button" data-layers="2" aria-pressed="true">2 layers</button>
+              <button type="button" data-layers="3" aria-pressed="false">3 layers</button>
+            </span>
+          </div>
+          <canvas id="agent-net" role="img" aria-label="Diagram of the network: twelve inputs on the left, hidden units in the middle, four direction outputs on the right. Links are coloured by weight."></canvas>
+          <p class="hint"><i class="k pos"></i>positive weight<i class="k neg"></i>negative weight · brighter nodes are more active · changing the depth starts training again</p>
+
+          <h3>Outputs <small>expected reward for each direction</small></h3>
           <div class="bars" id="agent-out"></div>
-          <p class="hint" id="agent-note">Last move: highest-scoring direction</p>
-          <h3>Weights <small>6 inputs × 4 directions, updated every move</small></h3>
-          <div class="wgrid" id="agent-w"></div>
-          <p class="hint"><i class="k pos"></i>positive <i class="k neg"></i>negative · stronger colour means a larger weight</p>
+          <p class="hint" id="agent-note"></p>
+
+          <h3>Learning curve <small>score of the last 40 runs</small></h3>
+          <div class="curve" id="agent-curve"></div>
+          <p class="hint"><i class="k run"></i>network<i class="k win"></i>maze cleared<i class="k you"></i>your runs</p>
+
+          <div class="foot">
+            <dl class="tally two">
+              <div><dt>Random moves</dt><dd id="agent-eps">30%</dd></div>
+              <div><dt>Weight updates</dt><dd id="agent-updates">0</dd></div>
+            </dl>
+            <button class="btn" id="agent-forget" type="button">Reset weights</button>
+          </div>
         </div>
       </div>
     </div>
@@ -91,29 +123,30 @@
 
   <section>
     <div class="wrap">
-      <h2>How it decides</h2>
+      <h2>How it works</h2>
       <ol class="decisions">
-        <li><h3>Six inputs</h3><p>The distance to the nearest chaser, the current score, and one flag for each neighbouring cell that is a wall.</p></li>
-        <li><h3>Four outputs</h3><p>One sigmoid output per direction. Each is a number between 0 and 1 that says how much the perceptron favours that move.</p></li>
-        <li><h3>Scoring a move</h3><p>The perceptron's output is one term. Added to it are a bonus for lights on that path up to four cells ahead, a penalty for moving within three cells of a chaser, and a small penalty for turning straight back.</p></li>
-        <li><h3>Learning after every move</h3><p>The reward is 1 for collecting a light, plus a share for ending up with more open directions. The weights for the chosen direction move towards that reward, at a learning rate of 0.1.</p></li>
-        <li><h3>A little exploration</h3><p>Three moves in a hundred are random, so the agent keeps trying directions it would otherwise ignore.</p></li>
+        <li><h3>Twelve inputs</h3><p>Three readings for each of the four directions: whether it is a wall, how close the nearest light is that way (the shortest way stands out), and how close a chaser is that way.</p></li>
+        <li><h3>One, two or three layers</h3><p>With one layer the inputs connect straight to the outputs, which is a classic perceptron. Two and three layers add hidden layers of eight tanh units each, trained with backpropagation.</p></li>
+        <li><h3>Four outputs</h3><p>One value per direction: the reward the network expects if it goes that way. The agent takes the highest value among the directions that are open.</p></li>
+        <li><h3>Learning from reward</h3><p>A light is worth +1, being caught −20, and every move costs a little. After each move the network is nudged towards the reward it received plus 0.8 times the best value of the new position (Q-learning). It also replays twelve remembered moves to steady the training.</p></li>
+        <li><h3>Exploring</h3><p>It starts with 30% random moves and settles at 1%, so early runs look clumsy and later runs look deliberate.</p></li>
+        <li><h3>Playing it yourself</h3><p>In manual mode you steer with the arrow keys, W A S D, or by swiping. The network keeps learning from your moves, and the panel shows where it would have gone instead.</p></li>
       </ol>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <h2>What to take from it</h2>
+      <h2>What to expect</h2>
       <div class="prose">
-        <p>This is a small model on purpose. A single layer cannot plan a route, so most of the agent's skill comes from the look-ahead and avoidance terms, and the perceptron nudges the choice between otherwise similar moves. Watching the weights drift while it plays makes that division of labour visible.</p>
-        <p>The original is a Python project built with NumPy and Pygame. This page is a JavaScript port of the same decision and learning logic, drawn to match this site.</p>
+        <p>The first runs end quickly. Set the speed to 100× and the learning curve climbs within a minute or two. In a 300-run test of each depth, the single layer cleared the maze in fewer than one in ten of its last hundred runs, while the two and three-layer networks cleared it in roughly one in four to one in three. Results vary from one training session to the next.</p>
+        <p>This started as a Python project: a single-layer perceptron built with NumPy and Pygame. This version extends it with hidden layers, backpropagation and Q-learning, written in plain JavaScript with no libraries.</p>
       </div>
       <ul class="tags" style="margin-top:20px">
-        <li>Python</li><li>NumPy</li><li>Pygame</li><li>Perceptron</li><li>Online learning</li><li>JavaScript port</li>
+        <li>Neural network</li><li>Backpropagation</li><li>Q-learning</li><li>JavaScript</li><li>Canvas</li><li>Python original</li>
       </ul>
       <div class="links" style="margin-top:28px">
-        <a class="btn" href="https://github.com/hena1ok/PacMan_Perceptron" target="_blank" rel="noopener">Python source on GitHub ↗</a>
+        <a class="btn" href="https://github.com/hena1ok/PacMan_Perceptron" target="_blank" rel="noopener">Original Python project on GitHub ↗</a>
       </div>
     </div>
   </section>

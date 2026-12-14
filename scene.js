@@ -333,7 +333,7 @@
 
   const ease = t => t * t * (3 - 2 * t);
   const tPos = new T.Vector3(), tLook = new T.Vector3(), cPos = new T.Vector3(), cLook = new T.Vector3(), dir = new T.Vector3();
-  const avoid = Array.from(document.querySelectorAll('.facts, .cue'));
+  const avoid = Array.from(document.querySelectorAll('.facts, .cue, .controls, .tally, .dpad'));
   let mx = 0, my = 0, started = false;
 
   const aim = () => {
