@@ -28,7 +28,6 @@
 .legend2{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:16px 0 8px;font-size:13px;color:var(--mut)}
 .legend2 li{display:flex;align-items:center;gap:6px}
 .legend2 i.seat{display:inline-block;width:18px;height:16px}
-.sel-sum{text-align:center;font-size:14px;color:var(--text);margin:6px 0 12px}
 .seat-wrap .btn-row{justify-content:center}
 .prof{display:grid;justify-items:center;text-align:center;gap:8px;align-content:start}
 .av.big{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:600 26px/1 var(--mono);color:#04121c;background:var(--acc)}
