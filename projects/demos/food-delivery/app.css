@@ -1,0 +1,36 @@
+/* Food delivery demo: POS layout like the original Menu2 form (categories | items | order) */
+.pos{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,340px);grid-template-areas:"top top top" "cats foods cart";gap:14px;align-items:start}
+.pos-top{grid-area:top}
+.catcol{grid-area:cats;display:grid;gap:6px}
+.catbtn{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#323559;color:#e5e7eb;text-align:left;font-size:14px}
+.catbtn:hover{border-color:var(--acc)}
+.catbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04121c}
+.catbtn:focus-visible,.food:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.foods{grid-area:foods;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.food{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:var(--text)}
+.food:hover:not(:disabled){border-color:var(--acc)}
+.food:disabled{opacity:.5;cursor:not-allowed}
+.f-art{height:64px;border-radius:9px;display:grid;place-items:center;font:600 24px/1 var(--sans);color:rgba(255,255,255,.92);margin-bottom:4px}
+.food b{font-size:14px;line-height:1.3}
+.food small{font-size:12px;color:var(--dim)}
+.food .price{font-size:13px}
+.cart{grid-area:cart;display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);position:sticky;top:76px}
+.cart h3{margin:0}
+.cart .tbl{font-size:13px}
+.cart .tbl th,.cart .tbl td{padding:7px 8px}
+.qty{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.qty .btn.xs{min-height:26px;padding:0 8px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;border-radius:10px;background:#000040;font-size:15px}
+.tot b{font:600 20px/1 var(--mono)}
+.tag-new{font-size:11px}
+.roles{display:grid;gap:6px}
+.roles li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.role-sel{width:auto;min-height:30px;padding:2px 8px;font-size:12.5px;border-radius:7px;max-width:220px}
+@media(max-width:1000px){.pos{grid-template-columns:140px minmax(0,1fr);grid-template-areas:"top top" "cats foods" "cart cart"}.cart{position:static}}
+@media(max-width:640px){
+  .pos{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "cats" "foods" "cart"}
+  .catcol{display:flex;overflow-x:auto;padding-bottom:4px}
+  .catbtn{flex:none}
+  .foods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cart .tbl-wrap.stack{overflow-x:auto}
+}
