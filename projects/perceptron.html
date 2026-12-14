@@ -70,7 +70,8 @@
           </div>
           <div class="controls">
             <button class="btn primary" id="agent-play" type="button" aria-pressed="true">Pause</button>
-            <button class="btn" id="agent-restart" type="button">Restart run</button>
+            <button class="btn" id="agent-restart" type="button">Restart</button>
+            <button class="btn" id="agent-sound" type="button" aria-pressed="true">Sound on</button>
             <span class="sp">Speed
               <span class="seg num" role="group" aria-label="Speed">
                 <button type="button" data-speed="1" aria-pressed="true">1×</button>
@@ -83,9 +84,9 @@
           <dl class="tally">
             <div><dt>Score</dt><dd id="agent-score">0</dd></div>
             <div><dt>Lights left</dt><dd id="agent-left">0</dd></div>
-            <div><dt>Best</dt><dd id="agent-best">0</dd></div>
-            <div><dt>Run</dt><dd id="agent-run">1</dd></div>
-            <div><dt>Cleared</dt><dd id="agent-cleared">0</dd></div>
+            <div><dt id="agent-best-l">Best</dt><dd id="agent-best">0</dd></div>
+            <div><dt id="agent-run-l">Run</dt><dd id="agent-run">1</dd></div>
+            <div><dt id="agent-cleared-l">Cleared</dt><dd id="agent-cleared">0</dd></div>
           </dl>
         </div>
 
@@ -130,7 +131,7 @@
         <li><h3>Four outputs</h3><p>One value per direction: the reward the network expects if it goes that way. The agent takes the highest value among the directions that are open.</p></li>
         <li><h3>Learning from reward</h3><p>A light is worth +1, being caught −20, and every move costs a little. After each move the network is nudged towards the reward it received plus 0.8 times the best value of the new position (Q-learning). It also replays twelve remembered moves to steady the training.</p></li>
         <li><h3>Exploring</h3><p>It starts with 30% random moves and settles at 1%, so early runs look clumsy and later runs look deliberate.</p></li>
-        <li><h3>Playing it yourself</h3><p>In manual mode you steer with the arrow keys, W A S D, or by swiping. The network keeps learning from your moves, and the panel shows where it would have gone instead.</p></li>
+        <li><h3>Playing it yourself</h3><p>In manual mode you steer with the arrow keys, W A S D, or by swiping. You have three lives, and each maze you clear starts a harder level: more chasers, then keener ones, then faster ones. The network keeps learning from your moves, and the panel shows where it would have gone instead.</p></li>
       </ol>
     </div>
   </section>

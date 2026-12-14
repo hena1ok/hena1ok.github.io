@@ -22,7 +22,17 @@
   const N = 15, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], DIR_NAMES = ['Right', 'Down', 'Left', 'Up'], ARROWS = ['→', '↓', '←', '↑'];
   const INPUTS = 12, HIDDEN = 8;
   const GAMMA = 0.8, LR = 0.005, EPS_START = 0.3, EPS_END = 0.01, EPS_DECAY = 0.996;
-  const CHASE = 0.1, MOVE_CAP = 900, REPLAY = 12, MEMORY = 3000, BASE_MS = 150;
+  // Level 1 is what the network trains on. Later levels are for people: more chasers, keener, then faster.
+  const LEVELS = [
+    { n: 3, chase: 0.1, fast: false },
+    { n: 3, chase: 0.35, fast: false },
+    { n: 4, chase: 0.5, fast: false },
+    { n: 4, chase: 0.6, fast: true },
+    { n: 5, chase: 0.75, fast: true }
+  ];
+  const STARTS = [[1, 13], [13, 1], [13, 13], [7, 7], [7, 11]];
+  let rules = LEVELS[0];
+  const MOVE_CAP = 900, REPLAY = 12, MEMORY = 3000, BASE_MS = 150;
 
   // ---- Network: tanh hidden layers, linear outputs (one expected-reward value per direction)
   const makeNet = depth => {
@@ -106,13 +116,17 @@
   };
   const best4 = (q, ok) => ok.reduce((b, i) => (b < 0 || q[i] > q[b] ? i : b), -1);
   const look = () => { obs = features(); acts = forward(net, obs); netPick = best4(acts[acts.length - 1], valid()); };
+  const respawn = () => {                                      // back to the start positions, lights stay as they are
+    agent = { x: 1, y: 1, px: 1, py: 1, dir: 0 };
+    chasers = STARTS.slice(0, rules.n).map(([x, y]) => ({ x, y, px: x, py: y }));
+    tick = 0; over = ''; lastChoice = -1; explored = false;
+    look();
+  };
   const reset = () => {
     grid = MAZE.map(r => r.split('').map(Number));
     grid[1][1] = 2;
-    agent = { x: 1, y: 1, px: 1, py: 1, dir: 0 };
-    chasers = [[1, 13], [13, 1], [13, 13]].map(([x, y]) => ({ x, y, px: x, py: y }));
-    score = 0; moves = 0; tick = 0; over = ''; run++; lastChoice = -1; explored = false;
-    look();
+    score = 0; moves = 0; run++;
+    respawn();
   };
   const learnFrom = t => {
     let target = t.r;
@@ -125,7 +139,7 @@
     chasers.forEach(c => {
       const open = [0, 1, 2, 3].filter(i => !wall(c.x + DIRS[i][0], c.y + DIRS[i][1]));
       let pick = open[Math.floor(Math.random() * open.length)];
-      if (Math.random() < CHASE) pick = open.reduce((b, i) => toAgent[c.x + DIRS[i][0] + (c.y + DIRS[i][1]) * N] < toAgent[c.x + DIRS[b][0] + (c.y + DIRS[b][1]) * N] ? i : b, open[0]);
+      if (Math.random() < rules.chase) pick = open.reduce((b, i) => toAgent[c.x + DIRS[i][0] + (c.y + DIRS[i][1]) * N] < toAgent[c.x + DIRS[b][0] + (c.y + DIRS[b][1]) * N] ? i : b, open[0]);
       c.x += DIRS[pick][0]; c.y += DIRS[pick][1];
     });
   };
@@ -142,11 +156,11 @@
     }
     lastChoice = action; moves++; tick++;
     let dead = caught();
-    if (!dead && tick % 2 === 0) { moveChasers(); dead = caught(); }   // chasers move at half the agent's speed
+    if (!dead && (rules.fast ? tick % 3 !== 0 : tick % 2 === 0)) { moveChasers(); dead = caught(); }   // chasers move at half the agent's speed, two thirds on fast levels
     if (dead) { over = 'caught'; r = -20; }
     else if (!grid.some(row => row.includes(0))) { over = 'cleared'; cleared++; r += 3; }
     else if (capped && moves >= MOVE_CAP) over = 'timeout';
-    if (score > best) best = score;
+    if (capped && score > best) best = score;
     if (!over) look();
     if (action >= 0 && over !== 'timeout') {
       const t = { x, a: action, r, done: over === 'caught' || over === 'cleared', x2: obs, ok: over ? [] : valid() };
@@ -178,7 +192,34 @@
   const board = canvas.closest('.board');
   const touch = matchMedia('(pointer: coarse)').matches;
   let mode = 'auto', waiting = false, wanted = -1;
+  let level = 1, lives = 3, banked = 0, high = 0;             // manual play: level, lives, points from earlier levels
+  try { high = +localStorage.getItem('maze-high') || 0; } catch (e) {}
+  const total = () => banked + score;
   reset();
+
+  // ---- Sound: short synthesised tones, nothing to download
+  let audio = null, soundOn = true, blip = 0, speed = 1;
+  try { soundOn = localStorage.getItem('maze-sound') !== 'off'; } catch (e) {}
+  const wake = () => {
+    if (!soundOn) return;
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { audio = null; }
+  };
+  const tone = (from, to, dur, type, vol, delay) => {
+    if (!soundOn || !audio || audio.state !== 'running' || (mode === 'auto' && speed > 5)) return;
+    const t = audio.currentTime + (delay || 0), o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.setValueAtTime(from, t);
+    if (to !== from) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const sfx = {
+    light: () => { blip ^= 1; tone(blip ? 620 : 780, blip ? 700 : 880, 0.07, 'triangle', 0.08); },
+    start: () => { tone(392, 392, 0.1, 'square', 0.05); tone(523, 523, 0.14, 'square', 0.05, 0.11); },
+    caught: () => { tone(440, 70, 0.55, 'sawtooth', 0.09); },
+    gameOver: () => { tone(440, 70, 0.55, 'sawtooth', 0.09); [330, 262, 196].forEach((f, i) => tone(f, f, 0.22, 'square', 0.05, 0.6 + i * 0.22)); },
+    cleared: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.16, 'square', 0.05, i * 0.11)); }
+  };
+  addEventListener('pointerdown', wake); addEventListener('keydown', wake);
 
   // ---- Maze drawing
   let size = 0, cell = 0;
@@ -220,10 +261,15 @@
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#E0F2FE'; ctx.beginPath(); ctx.arc(ax, ay, cell * 0.1, 0, 7); ctx.fill();
     if (over) {
-      const title = over === 'cleared' ? 'Maze cleared' : over === 'caught' ? 'Caught' : 'Time up';
-      const next = mode === 'manual' ? (touch ? 'tap to play again' : 'press Enter to play again') : 'the next run keeps what it learned';
-      banner(title, 'Score ' + score + ' · ' + next, over === 'cleared' ? '#34D399' : over === 'caught' ? '#F87171' : '#FBBF24', 0.74);
-    } else if (mode === 'manual' && waiting) banner('Your turn', touch ? 'Swipe on the maze or use the arrows below' : 'Press an arrow key or W A S D to start', '#E5E7EB', 0.6);
+      const go = touch ? 'tap' : 'press Enter';
+      let title = over === 'cleared' ? 'Maze cleared' : over === 'caught' ? 'Caught' : 'Time up', sub = 'Score ' + score + ' · the next run keeps what it learned';
+      if (mode === 'manual') {
+        if (over === 'cleared') { title = 'Level ' + level + ' cleared'; sub = 'Score ' + total() + ' · ' + go + ' for level ' + (level + 1); }
+        else if (lives > 0) sub = lives + (lives === 1 ? ' life' : ' lives') + ' left · ' + go + ' to carry on';
+        else { title = 'Game over'; sub = 'Score ' + total() + ' · reached level ' + level + ' · ' + go + ' to play again'; }
+      }
+      banner(title, sub, over === 'cleared' ? '#34D399' : over === 'caught' ? '#F87171' : '#FBBF24', 0.74);
+    } else if (mode === 'manual' && waiting) banner('Level ' + level, touch ? 'Swipe on the maze or use the arrows below' : 'Press an arrow key or W A S D to start', '#E5E7EB', 0.6);
   };
 
   // ---- Network diagram: nodes light up with their activation, links show weight sign and size
@@ -292,8 +338,11 @@
       el.classList.toggle('on', j === lastChoice);
       el.classList.toggle('off', !on);
     });
-    $('agent-score').textContent = score; $('agent-run').textContent = run;
-    $('agent-best').textContent = best; $('agent-cleared').textContent = cleared;
+    const you = mode === 'manual';
+    $('agent-score').textContent = you ? total() : score;
+    $('agent-best').textContent = you ? Math.max(high, total()) : best; $('agent-best-l').textContent = you ? 'High score' : 'Best';
+    $('agent-run').textContent = you ? level : run; $('agent-run-l').textContent = you ? 'Level' : 'Run';
+    $('agent-cleared').textContent = you ? '♥'.repeat(lives) || '0' : cleared; $('agent-cleared-l').textContent = you ? 'Lives' : 'Cleared';
     $('agent-eps').textContent = Math.round(eps * 100) + '%';
     $('agent-updates').textContent = updates.toLocaleString('en');
     $('agent-left').textContent = grid.reduce((s, row) => s + row.filter(c => c === 0).length, 0);
@@ -302,7 +351,7 @@
     else if (mode === 'manual') note = 'You went ' + DIR_NAMES[lastChoice].toLowerCase() + '. From here the network would go ' + (netPick < 0 ? 'nowhere' : DIR_NAMES[netPick].toLowerCase()) + '.';
     else note = explored ? 'Last move: a random one, to explore.' : 'Last move: the direction with the highest value.';
     $('agent-note').textContent = note;
-    $('agent-status').textContent = mode === 'manual' ? (touch ? 'Swipe or use the arrows' : 'Arrow keys or W A S D') : 'Run ' + run + ' · ' + net.sizes.join(' → ');
+    $('agent-status').textContent = mode === 'manual' ? 'Level ' + level + ' · ' + (touch ? 'swipe or use the arrows' : 'arrow keys or W A S D') : 'Run ' + run + ' · ' + net.sizes.join(' → ');
     if (drawnRuns !== history.length) {
       drawnRuns = history.length;
       const recent = history.slice(-40);
@@ -314,11 +363,33 @@
   };
 
   // ---- Controls
-  let speed = 1, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, acc = 0, last = 0, hold = 0, visible = true;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, acc = 0, last = 0, hold = 0, visible = true;
   const playBtn = $('agent-play'), pad = $('agent-pad');
   const press = (sel, key, val) => document.querySelectorAll(sel).forEach(o => o.setAttribute('aria-pressed', String(o.dataset[key] === String(val))));
   const label = () => { playBtn.textContent = playing ? 'Pause' : 'Play'; playBtn.setAttribute('aria-pressed', String(playing)); };
-  const fresh = () => { reset(); acc = 0; hold = 0; wanted = -1; waiting = mode === 'manual'; panel(); };
+  const settle = () => { acc = 0; hold = 0; wanted = -1; waiting = mode === 'manual'; panel(); };
+  const saveHigh = () => { if (total() > high) { high = total(); try { localStorage.setItem('maze-high', high); } catch (e) {} } };
+  const fresh = () => {                                        // new automatic run, or a whole new manual game
+    level = 1; lives = 3; banked = 0; rules = LEVELS[0];
+    reset(); settle();
+  };
+  const carryOn = () => {                                      // manual play: what happens after a banner
+    if (over === 'cleared') { banked += score; level++; rules = LEVELS[Math.min(level, LEVELS.length) - 1]; reset(); settle(); }
+    else if (lives > 0) { respawn(); settle(); }
+    else fresh();
+    sfx.start();
+  };
+  const ended = () => {                                        // called once when a run ends
+    if (mode === 'manual') {
+      if (over === 'caught') lives--;
+      saveHigh();
+      (over === 'cleared' ? sfx.cleared : lives > 0 ? sfx.caught : sfx.gameOver)();
+    } else (over === 'cleared' ? sfx.cleared : sfx.caught)();
+  };
+  const soundBtn = $('agent-sound');
+  const soundLabel = () => { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); };
+  soundBtn.addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('maze-sound', soundOn ? 'on' : 'off'); } catch (e) {} soundLabel(); wake(); if (soundOn) sfx.start(); });
+  soundLabel();
   const setMode = m => {
     mode = m; press('[data-mode]', 'mode', m);
     board.classList.toggle('manual', m === 'manual');
@@ -327,7 +398,7 @@
     if (m === 'manual' && !playing) { playing = true; label(); }
     fresh(); fit();
   };
-  const steer = d => { if (mode !== 'manual') return; if (over) { fresh(); return; } wanted = d; waiting = false; if (!playing) { playing = true; label(); } };
+  const steer = d => { if (mode !== 'manual') return; if (over) { carryOn(); return; } if (waiting) sfx.start(); wanted = d; waiting = false; if (!playing) { playing = true; label(); } };
   playBtn.addEventListener('click', () => { playing = !playing; label(); });
   $('agent-restart').addEventListener('click', fresh);
   $('agent-forget').addEventListener('click', () => { forget(depth); fresh(); run = 1; panel(); });
@@ -342,14 +413,14 @@
     if (mode !== 'manual' || !visible || document.body.classList.contains('exploring') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key in KEYS) { e.preventDefault(); steer(KEYS[e.key]); }
-    else if (e.key === 'Enter' && over) { e.preventDefault(); fresh(); }
+    else if (e.key === 'Enter' && over) { e.preventDefault(); carryOn(); }
   });
   let sx = 0, sy = 0;
   canvas.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
   canvas.addEventListener('pointerup', e => {
     if (mode !== 'manual') return;
     const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) { if (over) fresh(); return; }
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) { if (over) carryOn(); return; }
     steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3));
   });
   new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(canvas);
@@ -363,14 +434,20 @@
       } else if (mode === 'auto') {
         acc += dt * speed;
         let n = 0;
+        const was = score;
         while (acc >= BASE_MS && n++ < 40 && !over) { acc -= BASE_MS; autoStep(); }
+        if (score > was) sfx.light();
+        if (over) ended();
         if (n) panel();
       } else if (!waiting) {
         acc += dt;
         if (acc >= BASE_MS) {
           acc -= BASE_MS;
           const ok = valid();
+          const was = score;
           step(ok.includes(wanted) ? wanted : ok.includes(agent.dir) && wanted >= 0 ? agent.dir : -1, false);
+          if (score > was) sfx.light();
+          if (over) ended();
           panel();
         }
       }
