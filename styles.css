@@ -115,6 +115,7 @@ figcaption{font-size:13.5px;color:var(--dim);margin-top:16px}
 .row:first-child{border-top:0;padding-top:0}
 .row time,.row .when{font:500 13px/1.9 var(--mono);color:var(--dim)}
 .row p{color:var(--mut);font-size:15px;margin-top:2px}
+.row p a{color:var(--acc);border-bottom:1px solid currentColor;white-space:nowrap}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .steps li{padding:22px;border:1px solid var(--line);border-radius:14px}
 .steps p{color:var(--mut);font-size:15px;margin-top:6px}
