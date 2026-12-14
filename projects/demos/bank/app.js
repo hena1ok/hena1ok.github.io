@@ -1,9 +1,11 @@
 // Online Bank Management System (OBMS) — in-browser recreation of the Spring Boot + Spring Security app.
 // Customer, teller and admin portals; deposits, withdrawals and transfers follow the rules and messages
-// of the original TransactionController (/transactions/create).
+// of the original TransactionController (/transactions/create). Where the demo goes beyond the original
+// code (or works where the original is broken), the screen shows a visible "not in original" label.
 (() => {
   'use strict';
-  const { h, clear, store, toast, modal, confirmBox, field, input, select, values, table, money, dt, day, initials, chrome, onReset } = Demo;
+  const { h, clear, store, toast, modal, confirmBox, field, input, select, values, table, money, dt, day, initials, chrome, onReset, gap } = Demo;
+  const chipLabel = (f, text) => { f.querySelector('label').append(' ', gap(text, true)); return f; };
   const root = document.getElementById('app');
   const cur = n => money(n, 'ETB');
   const acctNo = () => String(Math.floor(Math.random() * 1e9)).padStart(10, '0'); // 10-digit, zero-padded, as AccountService does
@@ -94,19 +96,19 @@
       e.preventDefault(); const v = values(form);
       const u = D().users.find(x => x.username === v.username.trim() && x.password === v.password);
       if (!u) { err.textContent = 'Invalid username or password.'; err.hidden = false; return; }
-      if (!u.enabled) { err.textContent = 'This user is deactivated. Ask an administrator to activate it.'; err.hidden = false; return; }
+      // No enabled check: CustomUserDetails.isEnabled() always returns true, so deactivated users still log in.
       signIn(u);
     });
     const accts = [1, 2, 3].map(userOf).filter(Boolean).map(u => {
       const r = u.roles.includes('ROLE_ADMIN') ? 'Admin' : u.roles.includes('ROLE_TELLER') ? 'Teller' : 'Customer';
-      return h('button', { type: 'button', class: 'acct', onclick: () => u.enabled ? signIn(u) : renderLogin('This user is deactivated. Ask an administrator to activate it.') },
+      return h('button', { type: 'button', class: 'acct', onclick: () => signIn(u) },
         h('span', { class: 'av', 'aria-hidden': 'true' }, initials(full(u))), h('b', null, `${r}: ${full(u)}`),
         h('small', null, `${u.username} / ${u.password}`), h('span', { class: 'go' }, 'Sign in →'));
     });
     root.append(h('div', { class: 'app-bar' }, h('div', { class: 'app-name' }, h('i', { 'aria-hidden': 'true' }, 'OB'), 'OBMS · Online Bank Management System')),
       h('div', { class: 'app-body' }, h('div', { class: 'signin' },
         h('div', { class: 'panel2' }, h('h2', null, 'Login'), h('p', { class: 'sub-h' }, 'Each role lands on its own dashboard after login.'), form),
-        h('div', null, h('h2', null, 'Demo accounts'), h('p', { class: 'sub-h' }, 'Customers move money between their own accounts. Tellers serve any customer account. Admins manage users, accounts, loans, ATMs and branches.'),
+        h('div', null, h('h2', null, 'Demo accounts ', gap('One-click sign-in and seeded users are demo conveniences. The original seeds only the roles, with no users or data.', true)), h('p', { class: 'sub-h' }, 'Customers move money between their own accounts. Tellers serve any customer account. Admins manage users, accounts, loans, ATMs and branches.'),
           h('div', { class: 'accounts' }, accts)))));
   }
   function renderSignup() {
@@ -128,39 +130,30 @@
       m = m ? m[1]
         : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()) ? 'Email should be valid'
         : !/^\d{10,15}$/.test(v.phone.trim()) ? 'Phone number must be between 10 and 15 digits'
-        : v.password !== v.confirm ? 'Passwords do not match'
         : D().users.some(u => u.username === v.username.trim()) ? 'Username is already taken'
         : D().users.some(u => u.email.toLowerCase() === v.email.trim().toLowerCase()) ? 'Email is already in use' : null;
       if (m) { err.textContent = m; err.hidden = false; return; }
       D().users.push({ id: nextId('user'), username: v.username.trim(), password: v.password, email: v.email.trim(), firstName: v.firstName.trim(), lastName: v.lastName.trim(), phone: v.phone.trim(), address: v.address.trim(), dob: v.dob, accountType: v.accountType, roles: ['ROLE_USER'], enabled: true, registered: new Date().toISOString() });
-      db.save(); renderLogin(null, 'Account created. Log in, then open a bank account from My Account.');
+      db.save(); renderLogin(); // the original just redirects to /login, no message
     });
     root.append(h('div', { class: 'app-bar' }, h('div', { class: 'app-name' }, h('i', { 'aria-hidden': 'true' }, 'OB'), 'OBMS · Sign Up')),
-      h('div', { class: 'app-body' }, h('div', { class: 'panel2', style: 'max-width:720px' }, h('h2', null, 'Sign Up'), h('p', { class: 'sub-h' }, 'New users get the customer role.'), form)));
+      h('div', { class: 'app-body' }, h('div', { class: 'panel2', style: 'max-width:720px' }, h('h2', null, 'Sign Up'), h('p', { class: 'sub-h' }, 'New users get the customer role.'),
+        gap('The "... is required", "Email should be valid" and phone-length messages come from annotations on the User entity, but the signup controller has no @Valid, so the original never checks them; it only rejects a taken username or email (and the browser\'s required attribute catches empty fields). In the original the Account Type options submit the literal text "${User.SAVINGS_ACCOUNT}" etc.; the demo stores the readable type.'),
+        form)));
   }
 
   // ---------- Dashboards ----------
   const go = t => () => { tab = t; render(); };
   function custDash(body) {
-    const mine = visibleAccounts();
-    const total = mine.reduce((a, x) => a + x.balance, 0);
     body.append(h('h2', null, `Welcome, ${me.username}!`), h('p', { class: 'sub-h' }, 'Manage your finances effortlessly.'),
-      h('dl', { class: 'stats' },
-        h('div', { class: 'stat' }, h('dt', null, 'Total balance'), h('dd', null, cur(total))),
-        h('div', { class: 'stat' }, h('dt', null, 'Accounts'), h('dd', null, String(mine.length))),
-        h('div', { class: 'stat' }, h('dt', null, 'Loans'), h('dd', null, String(D().loans.filter(l => l.userId === me.id).length)))),
       h('div', { class: 'panels' },
         h('div', { class: 'panel2' }, h('h3', null, 'Personal Banking'), h('p', { class: 'muted', style: 'margin-bottom:12px' }, 'See balances and open a new account.'), h('button', { class: 'btn sm acc', type: 'button', onclick: go('accounts') }, 'View Accounts')),
         h('div', { class: 'panel2' }, h('h3', null, 'ATM & Transactions'), h('p', { class: 'muted', style: 'margin-bottom:12px' }, 'Deposit, withdraw and transfer between your accounts.'), h('div', { class: 'btn-row' }, h('button', { class: 'btn sm acc', type: 'button', onclick: go('tx') }, 'View Transactions'), h('button', { class: 'btn sm', type: 'button', onclick: go('atms') }, 'Find ATM Locations'))),
-        h('div', { class: 'panel2' }, h('h3', null, 'Loan Services'), h('p', { class: 'muted', style: 'margin-bottom:12px' }, 'Apply for a personal, home, auto, student or business loan.'), h('button', { class: 'btn sm', type: 'button', onclick: go('loans') }, 'Apply for a Loan')),
-        h('div', { class: 'panel2' }, h('h3', null, 'Recent activity'), recentList(D().transactions.filter(t => mine.some(a => a.id === t.src || a.id === t.dst)).slice(-4).reverse()))));
-  }
-  function recentList(list) {
-    if (!list.length) return h('p', { class: 'muted' }, 'No transactions yet.');
-    return h('ul', { class: 'recent' }, list.map(t => h('li', null, h('span', null, `${t.type} · ${t.description}`), h('b', null, cur(t.amount)))));
+        h('div', { class: 'panel2' }, h('h3', null, 'Loan Services'), h('p', { class: 'muted', style: 'margin-bottom:12px' }, 'Apply for a personal, home, auto, student or business loan.'), h('button', { class: 'btn sm', type: 'button', onclick: go('loans') }, 'Apply for a Loan'))));
   }
   function tellerDash(body) {
     body.append(h('h2', null, 'Teller Dashboard'), h('p', { class: 'sub-h' }, `Signed in as ${me.username}. Serve any customer account.`),
+      gap('In the original the three counts are blank (the controller never supplies them), and the "Process New Transaction" form posts to /transactions/tellerTransactions, which has no handler. The demo fills the counts and runs this form with the working /transactions/create rules.'),
       h('dl', { class: 'stats' },
         h('div', { class: 'stat' }, h('dt', null, 'Customer Accounts'), h('dd', null, String(D().accounts.length), h('small', null, ' managed'))),
         h('div', { class: 'stat' }, h('dt', null, 'Transactions'), h('dd', null, String(D().transactions.length), h('small', null, ' processed'))),
@@ -174,16 +167,13 @@
         [['Users', D().users.length, 'Registered Users', 'users'], ['Loans', D().loans.length, 'Loans', 'loans'], ['Transactions', D().transactions.length, 'Processed', 'tx'], ['ATMs', D().atms.length, 'ATM Locations', 'atms']]
           .map(([k, n, s, t]) => h('div', { class: 'stat' }, h('dt', null, k), h('dd', null, String(n), h('small', null, ' ' + s)), h('button', { class: 'linkbtn', type: 'button', style: 'font-size:13px;margin-top:8px', onclick: go(t) }, 'Manage →')))),
       h('div', { class: 'panels' },
-        h('div', { class: 'panel2' }, h('h3', null, 'Recent User Registrations'), h('ul', { class: 'recent' }, recent.map(u => h('li', null, h('span', null, u.username), h('span', { class: 'muted' }, day(u.registered)))))),
-        h('div', { class: 'panel2' }, h('h3', null, 'Pending loan applications'),
-          (() => { const p = D().loans.filter(l => l.status === 'PENDING'); return p.length ? h('ul', { class: 'recent' }, p.map(l => h('li', null, h('span', null, `${full(userOf(l.userId))} · ${l.type.replace(/_/g, ' ').toLowerCase()}`), h('b', null, cur(l.amount))))) : h('p', { class: 'muted' }, 'None.'); })(),
-          h('button', { class: 'btn sm', type: 'button', style: 'margin-top:12px', onclick: go('loans') }, 'Review loans'))));
+        h('div', { class: 'panel2' }, h('h3', null, 'Recent User Registrations'), h('ul', { class: 'recent' }, recent.map(u => h('li', null, h('span', null, u.username), h('span', { class: 'muted' }, day(u.registered))))))));
   }
 
   // ---------- Transactions ----------
   function txForm() {
     const accounts = visibleAccounts();
-    const label = a => staff() ? `${a.number} · ${full(userOf(a.userId))} (${userOf(a.userId)?.username || '-'}) · ${cur(a.balance)}` : `${a.number} · ${a.name} · ${cur(a.balance)}`;
+    const label = a => a.number; // the original options show only the account number
     const opts = list => [['', 'Select your account'], ...list.map(a => [a.id, label(a)])];
     const err = h('p', { class: 'form-err', role: 'alert', hidden: true });
     const okBox = h('p', { class: 'form-ok', role: 'status', hidden: true });
@@ -206,7 +196,7 @@
       h('div', { class: 'grid2' }, field('Amount *', input('amount', { type: 'number', step: '0.01', min: '0', inputmode: 'decimal' }), 'Enter a positive amount.'), field('Transaction Type *', typeSel)),
       field('Source Account *', srcSel, staff() ? 'All customer accounts.' : 'Your available accounts for deposit/withdrawal or transfer.'),
       dstField,
-      field('Description', h('textarea', { name: 'description', placeholder: 'Details about the transaction (required)' })),
+      field('Description', h('textarea', { name: 'description', placeholder: 'Optional details about the transaction...' })),
       err, okBox,
       h('div', { class: 'btn-row' }, h('button', { class: 'btn acc', type: 'submit' }, 'Create Transaction')));
     form.addEventListener('submit', e => {
@@ -232,48 +222,44 @@
       D().transactions.push({ id: nextId('tx'), amount: amt, type: t, status: 'COMPLETED', description: v.description.trim(), src: src.id, dst: dst.id, userId: me.id, date: new Date().toISOString() });
       db.save(); toast('Transaction created successfully!', 'ok'); render();
     });
-    if (!accounts.length) return h('div', { class: 'empty' }, 'No accounts yet. Open one under My Account first.');
     return form;
   }
   function txView(body) {
-    const mineIds = new Set(visibleAccounts().map(a => a.id));
-    const list = (role() === 'admin' ? D().transactions : role() === 'teller' ? D().transactions : D().transactions.filter(t => mineIds.has(t.src) || mineIds.has(t.dst))).slice().reverse();
-    const sign = t => t.type === 'DEPOSIT' ? 1 : t.type === 'WITHDRAWAL' ? -1 : (role() === 'customer' && mineIds.has(t.dst) && !mineIds.has(t.src) ? 1 : role() === 'customer' && mineIds.has(t.src) && !mineIds.has(t.dst) ? -1 : 0);
-    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Transaction Management'), h('p', { class: 'sub-h' }, staff() ? 'All transactions. Use the form to serve any account.' : 'Deposit, withdraw and transfer between your own accounts.'))),
+    // As in TransactionController (/transactions/user and /transactions/teller): rows the logged-in user initiated, for every role.
+    const list = D().transactions.filter(t => t.userId === me.id).slice().reverse();
+    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Transaction Management'), h('p', { class: 'sub-h' }, staff() ? 'Transactions you created. Use the form to serve any account.' : 'Deposit, withdraw and transfer between your own accounts.'))),
+      role() === 'customer' ? gap('In the original, the customer "Your Transactions" table loops over a variable the controller never sets (userTransactions), so it always renders empty. The demo shows the rows the controller actually loads.') : null,
       h('div', { class: 'panels tx-layout' },
         h('div', { class: 'panel2' }, h('h3', null, 'Create Transaction'), txForm()),
         h('div', null, h('h3', null, staff() ? 'All Transactions' : 'Your Transactions'),
           table([
             { label: 'ID', cls: 'num', get: t => String(t.id) },
             staff() ? { label: 'User', get: t => userOf(t.userId)?.username || '(deleted)' } : null,
+            { label: 'Amount', cls: 'num', get: t => cur(t.amount) },
             { label: 'Type', get: t => h('span', { class: 'chip ' + (t.type === 'DEPOSIT' ? 'ok' : t.type === 'WITHDRAWAL' ? 'warn' : 'info') }, t.type) },
-            { label: 'Accounts', get: t => h('span', { class: 'mono' }, t.type === 'TRANSFER' ? `${acctOf(t.src)?.number || '—'} → ${acctOf(t.dst)?.number || '—'}` : acctOf(t.src)?.number || '—') },
-            { label: 'Amount', cls: 'num', get: t => { const s = sign(t); return h('span', { class: s > 0 ? 'pos' : s < 0 ? 'neg' : '' }, (s > 0 ? '+' : s < 0 ? '−' : '') + cur(t.amount)); } },
             { label: 'Description', get: t => t.description },
-            { label: 'Date', get: t => dt(t.date) },
-            { label: 'Status', get: t => h('span', { class: 'chip ok' }, t.status) }
+            { label: 'Date', get: t => dt(t.date) }
           ].filter(Boolean), list, { empty: 'No transactions found for this user.', caption: 'Transactions' }))));
   }
 
   // ---------- Accounts ----------
   function accountsView(body) {
-    const list = role() === 'customer' ? D().accounts.filter(a => a.userId === me.id) : D().accounts;
-    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Accounts'), h('p', { class: 'sub-h' }, role() === 'customer' ? 'Your bank accounts.' : 'All customer accounts.')),
+    // AccountController.listAccounts: ADMIN sees all accounts; everyone else (teller included) only the accounts they own.
+    const list = role() === 'admin' ? D().accounts : D().accounts.filter(a => a.userId === me.id);
+    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Accounts'), h('p', { class: 'sub-h' }, role() === 'admin' ? 'All accounts.' : role() === 'teller' ? 'As in the original, this list shows only accounts you own; the transaction form lists every account.' : 'Your bank accounts.')),
       h('button', { class: 'btn sm acc', type: 'button', onclick: () => editAccount(null) }, 'Create New Account')),
       table([
         { label: 'ID', cls: 'num', get: a => String(a.id) },
         { label: 'Account Name', get: a => a.name },
         { label: 'Account Number', get: a => h('span', { class: 'mono' }, a.number) },
-        staff() ? { label: 'Owner', get: a => full(userOf(a.userId)) } : null,
         { label: 'Account Type', get: a => a.type },
         { label: 'Balance', cls: 'num', get: a => cur(a.balance) },
-        { label: 'Opened', get: a => a.opened },
         role() === 'admin' ? { label: 'Actions', cls: 'acts', get: a => [h('button', { class: 'btn xs', type: 'button', onclick: () => editAccount(a) }, 'Edit'), h('button', { class: 'btn xs danger', type: 'button', onclick: () => delAccount(a) }, 'Delete')] } : null
       ].filter(Boolean), list, { empty: 'No accounts yet. Create one to start.', caption: 'Accounts' }));
   }
   async function editAccount(a) {
     const isNew = !a;
-    const owner = staff() && isNew ? field('Select User Email', select('owner', [['', 'Please select a user email.'], ...D().users.filter(u => u.roles.includes('ROLE_USER')).map(u => [u.id, `${u.email} (${u.username})`])], '')) : null;
+    const owner = staff() && isNew ? field('Select User Email', select('owner', [['', 'Please select a user email.'], ...D().users.map(u => [u.id, u.email])], '')) : null;
     const body = h('div', { class: 'form' }, owner,
       h('div', { class: 'grid2' }, field('Account Number', input('number', { value: a ? a.number : 'Generated on save', readonly: true, class: 'mono' }), isNew ? 'Account number is generated automatically.' : null),
         field('Date Opened', input('opened', { value: a ? a.opened : day(new Date()), readonly: true }))),
@@ -285,6 +271,7 @@
         const v = values(f); const b = parseFloat(v.balance);
         if (owner && !v.owner) return 'Please select a user email.';
         if (!v.name.trim()) return 'Account name is required.';
+        if (!isNew) return isNaN(b) || b < 0 ? 'Balance must be positive' : null; // AccountController.updateAccount: 0 is allowed
         if (isNaN(b)) return 'Balance cannot be null';
         if (b < 0) return 'Balance must not be negative.';
         if (b === 0) return 'Balance must be positive';
@@ -294,7 +281,7 @@
     const v = values(r.form); const b = Math.round(parseFloat(v.balance) * 100) / 100;
     if (isNew) D().accounts.push({ id: nextId('acct'), number: acctNo(), name: v.name.trim(), type: v.type, balance: b, opened: day(new Date()), userId: owner ? +v.owner : me.id });
     else Object.assign(a, { name: v.name.trim(), type: v.type, balance: b });
-    db.save(); toast(isNew ? 'Account created.' : 'Account updated successfully!', 'ok'); render();
+    db.save(); if (!isNew) toast('Account updated successfully!', 'ok'); render(); // create just redirects to the list in the original
   }
   async function delAccount(a) {
     if (!await confirmBox('Delete account?', `Are you sure you want to delete this account? ${a.number} (${cur(a.balance)}) and its transactions will be removed.`, 'Delete', true)) return;
@@ -308,23 +295,26 @@
   function loansView(body) {
     const list = role() === 'customer' ? D().loans.filter(l => l.userId === me.id) : D().loans;
     body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Loan List'), h('p', { class: 'sub-h' }, role() === 'admin' ? 'Approve or reject applications.' : role() === 'teller' ? 'All loan applications.' : 'Your loan applications.')),
-      role() !== 'admin' ? h('button', { class: 'btn sm acc', type: 'button', onclick: applyLoan }, 'Apply for a New Loan') : null),
+      h('div', null, h('button', { class: 'btn sm acc', type: 'button', onclick: applyLoan }, 'Apply for a New Loan'),
+        staff() ? gap('In the original, applying as admin or teller always fails: the controller looks up the customer by email, but the form has no customer field. The demo adds a Customer picker so it works.', true) : null)),
+      gap(role() === 'customer'
+        ? 'The original /loan/list shows every customer\'s loans to every role; the demo filters it to your own loans.'
+        : 'The Customer column is a demo addition (the original list has no owner column). The original\'s Edit button is left out: its form posts to /loan/apply, so editing does not work.'),
       table([
         { label: 'ID', cls: 'num', get: l => String(l.id) },
         staff() ? { label: 'Customer', get: l => full(userOf(l.userId)) } : null,
-        { label: 'Type', get: l => l.type.replace(/_/g, ' ') },
         { label: 'Amount', cls: 'num', get: l => cur(l.amount) },
         { label: 'Interest Rate', cls: 'num', get: l => l.rate + '%' },
         { label: 'Term (Months)', cls: 'num', get: l => String(l.term) },
         { label: 'Start Date', get: l => l.start },
-        { label: 'Purpose', get: l => l.purpose },
         { label: 'Status', get: l => statusChip(l.status) },
-        role() === 'admin' ? { label: 'Actions', cls: 'acts', get: l => l.status === 'PENDING' ? [h('button', { class: 'btn xs acc', type: 'button', onclick: () => setLoan(l, 'APPROVED') }, 'Approve'), h('button', { class: 'btn xs danger', type: 'button', onclick: () => setLoan(l, 'REJECTED') }, 'Reject')] : h('span', { class: 'muted' }, '—') } : null
+        // As in loan_list.html: Approve/Reject shown to admins on every row, whatever the status; no confirmation message survives the redirect.
+        role() === 'admin' ? { label: 'Actions', cls: 'acts', get: l => [h('button', { class: 'btn xs acc', type: 'button', onclick: () => setLoan(l, 'APPROVED') }, 'Approve'), h('button', { class: 'btn xs danger', type: 'button', onclick: () => setLoan(l, 'REJECTED') }, 'Reject')] } : null
       ].filter(Boolean), list, { empty: 'No loans yet.', caption: 'Loans' }));
   }
-  function setLoan(l, s) { l.status = s; db.save(); toast(`Loan ${l.id} ${s.toLowerCase()}.`, 'ok'); render(); }
+  function setLoan(l, s) { l.status = s; db.save(); render(); }
   async function applyLoan() {
-    const forWho = staff() ? field('Customer', select('userId', [['', 'Select customer'], ...D().users.filter(u => u.roles.includes('ROLE_USER')).map(u => [u.id, `${full(u)} (${u.email})`])], '')) : null;
+    const forWho = staff() ? chipLabel(field('Customer', select('userId', [['', 'Select customer'], ...D().users.map(u => [u.id, u.email])], '')), 'The original form has no customer field, so admin/teller applications fail there.') : null;
     const body = h('div', { class: 'form' }, forWho,
       h('div', { class: 'grid2' }, field('Loan Amount', input('amount', { type: 'number', min: 1, step: '0.01' })), field('Interest Rate (%)', input('rate', { type: 'number', step: '0.01', placeholder: 'e.g. 7.5' }))),
       h('div', { class: 'grid2' }, field('Term (Months)', input('term', { type: 'number', min: 1 })), field('Duration (Months)', input('duration', { type: 'number', min: 1 }))),
@@ -348,6 +338,7 @@
   function atmsView(body) {
     body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'ATM List'), h('p', { class: 'sub-h' }, 'Locations, cash and limits.')),
       staff() ? h('button', { class: 'btn sm acc', type: 'button', onclick: () => editAtm(null) }, 'Add New ATM') : null),
+      staff() ? gap('Edit updates the ATM in place here. In the original the ATM form always posts to /atm/form, so saving an edit creates a new ATM instead.') : null,
       table([
         { label: 'ID', cls: 'num', get: a => String(a.id) }, { label: 'Location', get: a => a.location },
         { label: 'Cash Available', cls: 'num', get: a => cur(a.cash) }, { label: 'Max Withdrawal', cls: 'num', get: a => cur(a.maxTx) },
@@ -381,6 +372,7 @@
   function branchesView(body) {
     body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Branch List'), h('p', { class: 'sub-h' }, 'Bank branches.')),
       role() === 'admin' ? h('button', { class: 'btn sm acc', type: 'button', onclick: () => editBranch(null) }, 'Add New Branch') : null),
+      role() === 'admin' ? gap('Edit updates the branch in place here; the original edit form posts to /branch without an id, so it saves a new branch. Delete refreshes the list here; the original delete returns an empty 204 response, so the page does not refresh.') : null,
       table([
         { label: 'ID', cls: 'num', get: b => String(b.id) }, { label: 'Name', get: b => b.name }, { label: 'Address', get: b => b.address },
         role() === 'admin' ? { label: 'Actions', cls: 'acts', get: b => [h('button', { class: 'btn xs', type: 'button', onclick: () => editBranch(b) }, 'Edit'), h('button', { class: 'btn xs danger', type: 'button', onclick: () => delBranch(b) }, 'Delete')] } : null
@@ -395,11 +387,11 @@
         return null; } });
     if (!r) return; const v = values(r.form);
     if (b) Object.assign(b, { name: v.name.trim(), address: v.address.trim() }); else D().branches.push({ id: nextId('branch'), name: v.name.trim(), address: v.address.trim() });
-    db.save(); toast(b ? 'Branch updated.' : 'Branch added.', 'ok'); render();
+    db.save(); render(); // the original redirects to /branch/list with no message
   }
-  async function delBranch(b) {
-    if (!await confirmBox('Delete branch?', `Delete ${b.name}?`, 'Delete', true)) return;
-    D().branches = D().branches.filter(x => x.id !== b.id); db.save(); toast('Branch deleted.', 'ok'); render();
+  async function delBranch(b) { // same confirm text as branch_list.html; no success message in the original
+    if (!await confirmBox('Delete branch?', 'Are you sure you want to delete this branch?', 'Delete', true)) return;
+    D().branches = D().branches.filter(x => x.id !== b.id); db.save(); render();
   }
 
   // ---------- Users (admin) & profile ----------
@@ -416,18 +408,17 @@
         { label: 'Status', get: u => h('span', { class: 'chip ' + (u.enabled ? 'ok' : 'bad') }, u.enabled ? 'Active' : 'Inactive') },
         { label: 'Actions', cls: 'acts', get: u => u.id === me.id ? h('span', { class: 'muted' }, 'You') : [
           (() => { const s = select('role', ROLES, u.roles[0], { class: 'inp role-sel', 'aria-label': `Role for ${u.username}` });
-            s.addEventListener('change', () => { u.roles = [s.value]; db.save(); toast(`${u.username} is now ${s.value.replace('ROLE_', '').toLowerCase()}.`, 'ok'); paint(); }); return s; })(),
+            s.addEventListener('change', () => { u.roles = [s.value]; db.save(); paint(); }); return s; })(),
           h('button', { class: 'btn xs', type: 'button', onclick: () => { u.enabled = !u.enabled; db.save(); paint(); } }, u.enabled ? 'Deactivate' : 'Activate'),
-          h('button', { class: 'btn xs danger', type: 'button', onclick: async () => {
-            if (!await confirmBox('Delete user?', `Delete ${u.username}? Their accounts, transactions and loans are removed too.`, 'Delete', true)) return;
+          h('button', { class: 'btn xs danger', type: 'button', onclick: () => { // the original deletes straight away, no confirm
             const ids = new Set(D().accounts.filter(a => a.userId === u.id).map(a => a.id));
             D().accounts = D().accounts.filter(a => !ids.has(a.id)); D().transactions = D().transactions.filter(t => !ids.has(t.src) && !ids.has(t.dst));
-            D().loans = D().loans.filter(l => l.userId !== u.id); D().users = D().users.filter(x => x.id !== u.id); db.save(); toast('User deleted.', 'ok'); paint(); } }, 'Delete')] }
+            D().loans = D().loans.filter(l => l.userId !== u.id); D().users = D().users.filter(x => x.id !== u.id); db.save(); paint(); } }, 'Delete')] }
       ], D().users.filter(u => !q || u.username.toLowerCase().includes(q)), { empty: 'No users match.', caption: 'Users' }));
     };
     const s = h('input', { type: 'search', class: 'inp', id: 'u-q', placeholder: 'Search by username...', value: userQ });
     s.addEventListener('input', () => { userQ = s.value; paint(); });
-    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'User Management'), h('p', { class: 'sub-h' }, 'Change roles, activate or deactivate, and delete users.'))),
+    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'User Management'), h('p', { class: 'sub-h' }, 'Change roles, activate or deactivate, and delete users. As in the original, Status is never checked at login, so inactive users can still sign in.'))),
       h('div', { class: 'toolbar' }, h('div', { class: 'field' }, h('label', { for: 'u-q' }, 'Search'), s)), box);
     paint();
   }
@@ -439,10 +430,7 @@
       field('Account Type', select('accountType', ['Savings', 'Current', 'Fixed Deposit'], me.accountType)),
       h('div', { class: 'btn-row' }, h('button', { class: 'btn acc', type: 'submit' }, 'Save Changes')));
     form.addEventListener('submit', e => {
-      e.preventDefault(); const v = values(form);
-      if (!v.firstName.trim() || !v.lastName.trim()) return toast('First and last name are required.', 'bad');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) return toast('Email should be valid', 'bad');
-      if (!/^\d{10,15}$/.test(v.phone.trim())) return toast('Phone number must be between 10 and 15 digits', 'bad');
+      e.preventDefault(); const v = values(form); // POST /user/manage_profile does no validation
       Object.assign(me, { firstName: v.firstName.trim(), lastName: v.lastName.trim(), email: v.email.trim(), phone: v.phone.trim(), address: v.address.trim(), dob: v.dob, accountType: v.accountType });
       db.save(); toast('Profile updated successfully!', 'ok'); render();
     });
@@ -450,7 +438,9 @@
       h('div', { class: 'panel2' }, h('h2', null, 'Profile Information'), h('dl', { class: 'kv', style: 'margin-top:12px' },
         [['Username', me.username], ['Email', me.email], ['Name', full(me)], ['Phone', me.phone], ['Address', me.address], ['Date of Birth', me.dob], ['Account Type', me.accountType], ['Registration Date', dt(me.registered)]]
           .map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))),
-      h('div', { class: 'panel2' }, h('h2', null, 'Manage Profile'), h('p', { class: 'sub-h' }, 'Update your personal details.'), form)));
+      h('div', { class: 'panel2' }, h('h2', null, 'Manage Profile'), h('p', { class: 'sub-h' }, 'Update your personal details.'),
+        gap('Saving does not work in the original: its Manage Profile page (Username, Email, New Password fields) posts to /users/profile, which has no handler. The demo uses the fields the existing POST /user/manage_profile handler updates.'),
+        form)));
   }
 
   onReset(() => { db.reset(); me = null; tab = 'dash'; renderLogin(); });
