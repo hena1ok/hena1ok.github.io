@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>University project demos — Henok Yizelkal</title>
-<meta name="description" content="Clickable in-browser demos of five university projects built at HiLCoE: bank management, student verification and exam attendance, food delivery, library management and cinema booking.">
+<title>Product demos — Henok Yizelkal</title>
+<meta name="description" content="Five product front ends you can click through in the browser: online banking, exam check-in, food ordering, a library manager and cinema ticketing. They run on sample data.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Henok Yizelkal">
-<meta property="og:title" content="University project demos — Henok Yizelkal">
-<meta property="og:description" content="Clickable in-browser demos of five university projects built at HiLCoE.">
+<meta property="og:title" content="Product demos — Henok Yizelkal">
+<meta property="og:description" content="Five product front ends you can click through in the browser: online banking, exam check-in, food ordering, a library manager and cinema ticketing. They run on sample data.">
 <meta property="og:url" content="https://hena1ok.github.io/projects/demos/">
 <meta property="og:image" content="https://hena1ok.github.io/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../styles.css">
-<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="kit/kit.css">
 </head>
 <body class="sub demo-page">
 
@@ -39,48 +39,48 @@
 <main>
   <section class="hero short">
     <div class="wrap">
-      <p class="crumb"><a href="../../index.html#university">← Portfolio</a></p>
-      <p class="eyebrow">HiLCoE · BSc Software Engineering</p>
-      <h1>University project demos</h1>
-      <p class="lede">Five systems I built during my degree at HiLCoE School of Computer Science and Technology. The originals need Java, C#, PHP and a database server, so each demo here is a clickable recreation that runs entirely in your browser with fictional sample data. The real source code is linked from every demo.</p>
+      <p class="d-crumb"><a href="../../index.html#university">← Portfolio</a></p>
+      <p class="d-kicker">Product demos</p>
+      <h1>Product demos</h1>
+      <p class="lede">Five products redesigned as front-end builds you can click through: online banking, exam check-in, food ordering, a library manager and cinema ticketing. Each one has sign-in for every role, dashboards and complete flows, and runs on sample data in your browser. Each started as a project I built at HiLCoE; the “About this build” panel in every demo explains what changed from the original.</p>
     </div>
   </section>
 
   <section class="stage">
     <div class="wrap">
-      <div class="hub">
-        <div class="card">
-          <span class="num">Spring Boot · Spring Security · Thymeleaf · MySQL</span>
-          <h3>Bank Management System</h3>
-          <p>Customer, teller and admin portals: accounts, deposits, withdrawals and transfers with balance checks.</p>
-          <div class="btn-row"><a class="btn sm acc" href="bank/">Try the demo</a><a class="btn sm" href="https://github.com/hena1ok/OBMS" target="_blank" rel="noopener">Code ↗</a></div>
-        </div>
-        <div class="card">
-          <span class="num">Spring Boot · React · PostgreSQL · Python Flask · Dlib</span>
-          <h3>Student Verification &amp; Exam Attendance</h3>
-          <p>Enrol students, then check them in to an exam with a face match and liveness step. Simulated in the browser.</p>
-          <div class="btn-row"><a class="btn sm acc" href="student-verification/">Try the demo</a><span class="chip">Private repository</span></div>
-        </div>
-        <div class="card">
-          <span class="num">C# · Windows Forms · Entity Framework</span>
-          <h3>Food &amp; Beverage Delivery System</h3>
-          <p>POS menu with categories and cart, restaurant and food admin, plus a labelled demo-only checkout.</p>
-          <div class="btn-row"><a class="btn sm acc" href="food-delivery/">Try the demo</a><a class="btn sm" href="https://github.com/hena1ok/FBDS" target="_blank" rel="noopener">Code ↗</a></div>
-        </div>
-        <div class="card">
-          <span class="num">C# · Windows Forms · Entity Framework</span>
-          <h3>Library Management System</h3>
-          <p>Role-based accounts, book records, and hand-written search and sorting algorithms.</p>
-          <div class="btn-row"><a class="btn sm acc" href="library/">Try the demo</a><a class="btn sm" href="https://github.com/hena1ok/LibraryManagementSystem" target="_blank" rel="noopener">Code ↗</a></div>
-        </div>
-        <div class="card">
-          <span class="num">PHP · MySQL</span>
-          <h3>Cinema Booking System</h3>
-          <p>Movie schedules, a seat map with selection, bookings, and an admin area for movies, schedules and halls.</p>
-          <div class="btn-row"><a class="btn sm acc" href="cinema/">Try the demo</a><a class="btn sm" href="https://github.com/hena1ok/Cinema-Booking-System" target="_blank" rel="noopener">Code ↗</a></div>
-        </div>
+      <div class="d-hub">
+        <article class="d-hub-card" style="--c:#38BDF8">
+          <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">OB</span><span class="k-logo-text"><b>OBMS Online Banking</b></span></div>
+          <p>Customer, teller and admin workspaces: accounts, transfers, statements, loans, ATMs and branches.</p>
+          <p class="d-stack">Original stack: Spring Boot · Spring Security · Thymeleaf · MySQL</p>
+          <div class="d-links"><a class="k-btn primary sm" href="bank/">Open the demo</a><a class="k-btn ghost sm" href="https://github.com/hena1ok/OBMS" target="_blank" rel="noopener">Original code ↗</a></div>
+        </article>
+        <article class="d-hub-card" style="--c:#A78BFA">
+          <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">EC</span><span class="k-logo-text"><b>ExamCheck Verification &amp; Attendance</b></span></div>
+          <p>Face enrolment and exam check-in with liveness and face match (simulated in the browser), live attendance, overrides and reports.</p>
+          <p class="d-stack">Original stack: Spring Boot · React · PostgreSQL · Python Flask</p>
+          <div class="d-links"><a class="k-btn primary sm" href="student-verification/">Open the demo</a><span class="k-badge">Original code is private</span></div>
+        </article>
+        <article class="d-hub-card" style="--c:#F59E0B">
+          <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">FB</span><span class="k-logo-text"><b>FBDS Food Ordering</b></span></div>
+          <p>Menu and cart, checkout to receipt, order tracking, and admin screens for orders, restaurants, menu items and delivery staff.</p>
+          <p class="d-stack">Original stack: C# · Windows Forms · Entity Framework</p>
+          <div class="d-links"><a class="k-btn primary sm" href="food-delivery/">Open the demo</a><a class="k-btn ghost sm" href="https://github.com/hena1ok/FBDS" target="_blank" rel="noopener">Original code ↗</a></div>
+        </article>
+        <article class="d-hub-card" style="--c:#34D399">
+          <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">SL</span><span class="k-logo-text"><b>Shelf Library Manager</b></span></div>
+          <p>Catalogue with hand-written search and sorting, borrowing, holds and returns, and staff screens for books, members and loans.</p>
+          <p class="d-stack">Original stack: C# · Windows Forms · Entity Framework</p>
+          <div class="d-links"><a class="k-btn primary sm" href="library/">Open the demo</a><a class="k-btn ghost sm" href="https://github.com/hena1ok/LibraryManagementSystem" target="_blank" rel="noopener">Original code ↗</a></div>
+        </article>
+        <article class="d-hub-card" style="--c:#FB7185">
+          <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">MC</span><span class="k-logo-text"><b>Millennium Cinema</b></span></div>
+          <p>Now showing, seat selection per showtime, tickets and booking history, and an admin area for movies, schedules and halls.</p>
+          <p class="d-stack">Original stack: PHP · MySQL</p>
+          <div class="d-links"><a class="k-btn primary sm" href="cinema/">Open the demo</a><a class="k-btn ghost sm" href="https://github.com/hena1ok/Cinema-Booking-System" target="_blank" rel="noopener">Original code ↗</a></div>
+        </article>
       </div>
-      <p class="foot-note">Demo data is stored only in your browser (localStorage). Each demo has a “Reset demo data” button.</p>
+      <p class="d-foot-note">Sample data is stored only in your browser (localStorage). Each demo has a “Reset sample data” button. None of these builds has been deployed for real users.</p>
     </div>
   </section>
 </main>
