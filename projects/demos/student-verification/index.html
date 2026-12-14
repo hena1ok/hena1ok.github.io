@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Verification &amp; Exam Attendance demo — Henok Yizelkal</title>
+<meta name="description" content="Clickable in-browser demo of an automated student verification and exam attendance system: face enrolment, liveness and face-match check-in, live attendance, overrides and reports.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Henok Yizelkal">
+<meta property="og:title" content="Student Verification &amp; Exam Attendance demo — Henok Yizelkal">
+<meta property="og:description" content="Clickable in-browser demo of an automated student verification and exam attendance system: face enrolment, liveness and face-match check-in, live attendance, overrides and reports.">
+<meta property="og:url" content="https://hena1ok.github.io/projects/demos/student-verification/">
+<meta property="og:image" content="https://hena1ok.github.io/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0F17">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../styles.css">
+<link rel="stylesheet" href="../demo.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="sub demo-page">
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../../../index.html">Henok Yizelkal</a>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <nav id="menu" aria-label="Main">
+      <a href="../../../index.html#approach">Approach</a>
+      <a href="../../../index.html#work" aria-current="page">Work</a>
+      <a href="../../../index.html#stack">Stack</a>
+      <a href="../../../about.html">About</a>
+      <a class="pill" href="../../../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero short">
+    <div class="wrap">
+      <p class="crumb"><a href="../">← University project demos</a></p>
+      <p class="eyebrow">HiLCoE senior project · Live demo</p>
+      <h1>Student Verification &amp; Exam Attendance</h1>
+      <p class="lede">Students are enrolled with a face template. At the exam door the invigilator runs a liveness check and a face match; the attendance service then applies its rules (check-in window, late cut-off, duplicates) and the attendance board updates.</p>
+      <aside class="dbanner" aria-label="About this demo">
+        <span class="ico" aria-hidden="true">i</span>
+        <div>
+          <p><b>In-browser recreation with fictional sample data.</b> <b>The face match and liveness check are simulated</b>: this page does not run face recognition. If you use your camera, frames are only measured for brightness, contrast and sharpness, and are never stored or sent. Thresholds and check-in rules are the ones the real services use. The real system is built with <b>Spring Boot microservices, React, PostgreSQL and a Python Flask face service (InsightFace embeddings; an earlier version used dlib with blink-based liveness)</b>. Nothing you enter leaves this browser.</p>
+          <p class="dlinks"><span class="muted">Source code is in a private repository</span><a href="../../../index.html#university">Back to the portfolio</a></p>
+        </div>
+        <button class="btn sm" type="button" id="reset-demo">Reset demo data</button>
+      </aside>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="wrap">
+      <div class="app" id="app" aria-live="off"></div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Henok Yizelkal</span>
+    <nav aria-label="Footer">
+      <a href="../../../about.html">About</a>
+      <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/henok-yizelkal" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:henyize@outlook.com">Email</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../../../script.js"></script>
+<script src="../demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
