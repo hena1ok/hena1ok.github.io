@@ -152,5 +152,12 @@
     });
   }
 
-  window.Demo = { h, $, $$, clear, store, toast, modal, confirmBox, field, input, select, values, table, money, dt, day, uid, initials, chrome, onReset };
+  // Visible marker for anything the original code does not do. Two forms:
+  //   gap('text')        -> a callout block (top of a screen or dialog)
+  //   gap('text', true)  -> a small inline chip; the text is its tooltip and screen-reader label
+  function gap(text, inline) {
+    if (inline) return h('span', { class: 'chip warn gap-chip', title: text, 'aria-label': 'Not in the original: ' + text }, 'not in original');
+    return h('div', { class: 'gap', role: 'note' }, h('b', null, 'Not in the original code'), h('span', null, text));
+  }
+  window.Demo = { h, $, $$, clear, store, toast, modal, confirmBox, field, input, select, values, table, money, dt, day, uid, initials, chrome, onReset, gap };
 })();

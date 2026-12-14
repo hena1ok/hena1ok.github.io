@@ -171,3 +171,9 @@ dialog.modal .m-foot{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8p
   .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
   .tiles{grid-template-columns:minmax(0,1fr)}
 }
+
+/* "Not in the original code" markers */
+.gap{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 14px;padding:10px 12px;border:1px dashed rgba(251,191,36,.6);border-left:4px solid #fbbf24;border-radius:10px;background:rgba(251,191,36,.07);font-size:13px;line-height:1.5}
+.gap b{font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#fbbf24}
+.gap span{color:#fef3c7}
+.gap-chip{font-size:11px;cursor:help;vertical-align:middle}
