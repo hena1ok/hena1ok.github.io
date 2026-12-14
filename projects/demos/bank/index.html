@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bank Management System demo — Henok Yizelkal</title>
-<meta name="description" content="Clickable in-browser demo of an online bank management system with customer, teller and admin portals: accounts, deposits, withdrawals, transfers, loans, ATMs and branches.">
+<title>OBMS Online Banking — product demo — Henok Yizelkal</title>
+<meta name="description" content="Online banking product demo with customer, teller and admin workspaces: accounts, transfers, statements, loans, ATMs and branches.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Henok Yizelkal">
-<meta property="og:title" content="Bank Management System demo — Henok Yizelkal">
-<meta property="og:description" content="Clickable in-browser demo of an online bank management system with customer, teller and admin portals: accounts, deposits, withdrawals, transfers, loans, ATMs and branches.">
+<meta property="og:title" content="OBMS Online Banking — product demo — Henok Yizelkal">
+<meta property="og:description" content="Online banking product demo with customer, teller and admin workspaces: accounts, transfers, statements, loans, ATMs and branches.">
 <meta property="og:url" content="https://hena1ok.github.io/projects/demos/bank/">
 <meta property="og:image" content="https://hena1ok.github.io/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,12 +16,12 @@
 <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../../styles.css">
-<link rel="stylesheet" href="../demo.css">
+<link rel="stylesheet" href="../kit/kit.css">
 <link rel="stylesheet" href="app.css">
 </head>
-<body class="sub demo-page">
+<body class="sub demo-page" style="--app-acc:#38BDF8">
 
 <header class="nav">
   <div class="wrap">
@@ -40,25 +40,25 @@
 <main>
   <section class="hero short">
     <div class="wrap">
-      <p class="crumb"><a href="../">← University project demos</a></p>
-      <p class="eyebrow">HiLCoE project · Live demo</p>
-      <h1>Bank Management System</h1>
-      <p class="lede">An online banking system with three portals. Customers open accounts and move money between them; tellers deposit, withdraw and transfer on any customer account; admins manage users, accounts, loan approvals, ATMs and branches.</p>
-      <aside class="dbanner" aria-label="About this demo">
-        <span class="ico" aria-hidden="true">i</span>
-        <div>
-          <p><b>In-browser recreation with fictional sample data.</b> Transaction rules and error messages follow the original <span class="mono">TransactionController</span>. The real system is built with <b>Spring Boot, Spring Security, Thymeleaf and MySQL</b>. Anything the original code does not do is marked “Not in the original code” on the screen where it appears. Nothing you enter leaves this browser.</p>
-          <p class="dlinks"><a href="https://github.com/hena1ok/OBMS" target="_blank" rel="noopener">Source code on GitHub ↗</a><a href="../../../index.html#university">Back to the portfolio</a></p>
-        </div>
-        <button class="btn sm" type="button" id="reset-demo">Reset demo data</button>
-      </aside>
+      <p class="d-crumb"><a href="../">← Product demos</a></p>
+      <p class="d-kicker">Product demo</p>
+      <h1>OBMS Online Banking</h1>
+      <p class="lede">Online banking with three workspaces. Customers manage accounts, move money and download statements; tellers serve customers at the counter; administrators run users, accounts, loan approvals, ATMs and branches.</p>
+      <div class="d-bar">
+        <span class="d-note"><span class="d-dot" aria-hidden="true"></span>Runs on sample data in your browser. Nothing you enter leaves it.</span>
+        <span class="d-actions">
+          <button class="k-btn ghost sm" type="button" data-about>About this build</button>
+          <button class="k-btn ghost sm" type="button" data-reset>Reset sample data</button>
+        </span>
+      </div>
     </div>
   </section>
 
   <section class="stage">
     <div class="wrap">
-      <div class="app" id="app" aria-live="off"></div>
-
+      <div id="app" class="app-root">
+        <noscript><p class="k-empty">This demo needs JavaScript.</p></noscript>
+      </div>
     </div>
   </section>
 </main>
@@ -67,6 +67,7 @@
   <div class="wrap">
     <span>© <span id="year">2026</span> Henok Yizelkal</span>
     <nav aria-label="Footer">
+      <a href="#" data-about>About this build</a>
       <a href="../../../about.html">About</a>
       <a href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub</a>
       <a href="https://www.linkedin.com/in/henok-yizelkal" target="_blank" rel="noopener">LinkedIn</a>
@@ -76,7 +77,6 @@
 </footer>
 
 <script src="../../../script.js"></script>
-<script src="../demo.js"></script>
-<script src="app.js"></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>
