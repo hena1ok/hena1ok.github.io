@@ -445,3 +445,11 @@ main,footer,.nav{transition:opacity .35s}
 @media(max-width:940px){.lab{grid-template-columns:1fr}.board{max-width:620px;width:100%;margin:0 auto}}
 @media(max-width:520px){.board,.brain{padding:14px}.tally:not(.two){grid-template-columns:repeat(3,minmax(0,1fr))}.tally:not(.two) div:nth-child(4){border-left:0}.tally:not(.two) div:nth-child(n+4){border-top:1px solid var(--line)}.controls .sp{margin-left:0;width:100%}#agent-net{height:280px}.seg button{padding:0 11px}.brain .foot{grid-template-columns:1fr}}
 .controls .sp[hidden]{display:none}
+
+/* ---------- University project demos on the home page ---------- */
+.uni-head{margin:56px 0 20px}
+.uni-head h3{font-size:clamp(19px,2.2vw,22px);letter-spacing:-.02em}
+.cards.uni{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.uni-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:4px;font-size:14px}
+.uni-links .go{margin-top:0}
+.uni-links .muted{font-size:13px;color:var(--dim)}
