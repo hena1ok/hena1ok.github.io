@@ -1,0 +1,9 @@
+{
+  "name": "product-demos",
+  "private": true,
+  "type": "module",
+  "description": "Lets Node import the demo modules (rules.js, kit/format.js) for tests. Not needed in the browser.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
