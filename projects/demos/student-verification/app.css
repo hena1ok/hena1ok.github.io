@@ -33,3 +33,7 @@
 .rate i{display:block;height:8px;border-radius:99px;background:var(--acc);max-width:100px}
 .rate b{font:500 12.5px/1 var(--mono)}
 @media(max-width:860px){.ci{grid-template-columns:minmax(0,1fr)}}
+.sim-chip{font-size:11px;cursor:help;vertical-align:middle;margin-left:2px}
+.note2 .sim-chip{margin:0 4px 0 0}
+.bar-h .btn-row{align-items:center}
+h2 .gap-chip{margin-left:4px}

@@ -4,7 +4,9 @@
 // The thresholds and check-in rules shown are the ones the real services use.
 (() => {
   'use strict';
-  const { h, clear, store, toast, modal, confirmBox, field, input, select, values, table, dt, initials, chrome, onReset } = Demo;
+  // Anything the real code does not do is either left out or marked on screen with gap(); simulated steps carry sim().
+  const { h, clear, store, toast, modal, confirmBox, field, input, select, values, table, dt, initials, chrome, onReset, gap } = Demo;
+  const sim = text => h('span', { class: 'chip info sim-chip', title: text || 'Simulated in this demo' }, 'simulated');
   const root = document.getElementById('app');
   const APP = 'Exam Attendance';
   const RULES = { enrolQuality: 0.45, frameQuality: 0.35, verifyQuality: 0.35, similarity: 0.55, uniqOther: 0.70, uniqMargin: 0.10, confidence: 0.80, earlyMin: 30, lateMin: 15 };
@@ -24,13 +26,15 @@
         { id: 'S1', code: 'SE-401', name: 'Software Architecture', hall: 'Hall A', start: t - 5 * MIN, dur: 120, cap: 6, invigilator: 'Invigilator Demo', type: 'Final' },
         { id: 'S2', code: 'SE-412', name: 'Distributed Systems', hall: 'Hall B', start: t - 25 * MIN, dur: 90, cap: 6, invigilator: 'Invigilator Demo', type: 'Midterm' },
         { id: 'S3', code: 'CS-330', name: 'Database Systems', hall: 'Hall A', start: t + 3 * 60 * MIN, dur: 120, cap: 8, invigilator: 'Invigilator Demo', type: 'Final' },
-        { id: 'S4', code: 'CS-210', name: 'Data Structures', hall: 'Hall C', start: t - 26 * 60 * MIN, dur: 120, cap: 8, invigilator: 'Invigilator Demo', type: 'Final' }
+        { id: 'S4', code: 'CS-210', name: 'Data Structures', hall: 'Hall C', start: t - 26 * 60 * MIN, dur: 120, cap: 8, invigilator: 'Invigilator Demo', type: 'Final' },
+        { id: 'S5', code: 'CS-210', name: 'Data Structures', hall: 'Hall B', start: t - 8 * 24 * 60 * MIN, dur: 90, cap: 8, invigilator: 'Invigilator Demo', type: 'Midterm' }
       ],
       records: [
         { session: 'S2', student: 'STU-1001', time: t - 27 * MIN, method: 'FACIAL_RECOGNITION', confidence: 0.9132, status: 'PRESENT', override: null },
         { session: 'S2', student: 'STU-1003', time: t - 8 * MIN, method: 'FACIAL_RECOGNITION', confidence: 0.8841, status: 'LATE', override: null },
         ...['STU-1001', 'STU-1002', 'STU-1003', 'STU-1005', 'STU-1006'].map((id, i) => ({ session: 'S4', student: id, time: t - 26 * 60 * MIN - (20 - i * 6) * MIN, method: 'FACIAL_RECOGNITION', confidence: 0.86 + i * 0.015, status: i === 4 ? 'LATE' : 'PRESENT', override: null })),
-        { session: 'S4', student: 'STU-1004', time: t - 26 * 60 * MIN, method: 'MANUAL_VERIFICATION', confidence: null, status: 'EXCUSED', override: { by: 'Admin Demo', reason: 'Medical certificate' } }
+        { session: 'S4', student: 'STU-1004', time: t - 26 * 60 * MIN, method: 'MANUAL_VERIFICATION', confidence: null, status: 'EXCUSED', override: { by: 'Admin Demo', reason: 'Medical certificate' } },
+        ...['STU-1001', 'STU-1002', 'STU-1004', 'STU-1006'].map((id, i) => ({ session: 'S5', student: id, time: t - 8 * 24 * 60 * MIN - (18 - i * 5) * MIN, method: 'FACIAL_RECOGNITION', confidence: 0.87 + i * 0.02, status: 'PRESENT', override: null }))
       ]
     };
   };
@@ -53,7 +57,7 @@
   const stu = id => D().students.find(s => s.id === id);
   const ses = id => D().sessions.find(s => s.id === id);
   const sesStatus = s => { const n = Date.now(); return n < s.start ? 'SCHEDULED' : n < s.start + s.dur * MIN ? 'IN_PROGRESS' : 'COMPLETED'; };
-  const statusChip = st => h('span', { class: 'chip ' + ({ PRESENT: 'ok', LATE: 'warn', ABSENT: 'bad', EXCUSED: 'info', IN_PROGRESS: 'ok', SCHEDULED: 'info', COMPLETED: '', CANCELLED: 'bad' }[st] || '') }, st.replace('_', ' '));
+  const statusChip = st => h('span', { class: 'chip ' + ({ PRESENT: 'ok', LATE: 'warn', ABSENT: 'bad', EXCUSED: 'info', PENDING_VERIFICATION: 'warn', IN_PROGRESS: 'ok', SCHEDULED: 'info', COMPLETED: '', CANCELLED: 'bad' }[st] || '') }, st.replace(/_/g, ' '));
   const hm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const recFor = sid => D().records.filter(r => r.session === sid);
 
@@ -64,9 +68,11 @@
   ];
   function render() {
     if (!me) return renderLogin();
+    // Same split as the original navigation: check-in (biometric verification) is the invigilator's; sessions and reports are the administrator's.
     const tabs = me.role === 'ADMINISTRATOR'
-      ? [['dash', 'Dashboard'], ['students', 'Students & enrolment'], ['sessions', 'Exam sessions'], ['checkin', 'Check-in'], ['attendance', 'Attendance'], ['reports', 'Reports']]
-      : [['dash', 'Dashboard'], ['checkin', 'Check-in'], ['attendance', 'Live attendance'], ['sessions', 'Exam sessions']];
+      ? [['dash', 'Dashboard'], ['students', 'Students & enrolment'], ['sessions', 'Exam sessions'], ['attendance', 'Live attendance'], ['reports', 'Reports']]
+      : [['dash', 'Dashboard'], ['checkin', 'Check-in'], ['attendance', 'Live attendance']];
+    if (!tabs.some(([id]) => id === tab)) tab = 'dash';
     const body = chrome({ root, appName: APP, mark: 'EA', user: me.name, role: me.role === 'ADMINISTRATOR' ? 'Administrator' : 'Invigilator',
       tabs: tabs.map(([id, label]) => ({ id, label })), current: tab, onTab: t => { stopCam(); tab = t; render(); document.getElementById('app-body').focus(); },
       onSignOut: () => { stopCam(); me = null; tab = 'dash'; render(); } });
@@ -79,23 +85,24 @@
         h('div', { class: 'panel2' }, h('h2', null, 'How this demo works'),
           h('ol', { class: 'steps2' },
             h('li', null, h('b', null, 'Enrol'), ' a student’s face (administrator). Use your webcam, or a sample face if you prefer not to.'),
-            h('li', null, h('b', null, 'Check in'), ' at the exam door (invigilator): a liveness step, then a face match against the enrolled template.'),
+            h('li', null, h('b', null, 'Check in'), ' at the exam door (invigilator): a liveness step, then a face match against the enrolled template (both simulated).'),
             h('li', null, h('b', null, 'Attendance'), ' updates live as PRESENT or LATE, with overrides, reports and a CSV export.')),
           h('p', { class: 'note2' }, 'The camera is optional and only starts when you press a camera button. Frames are analysed in this page and never stored or sent anywhere. The face match itself is simulated.')),
-        h('div', null, h('h2', null, 'Demo accounts'), h('p', { class: 'sub-h' }, 'Pick a role. The real system also has faculty and student roles.'),
+        h('div', null, h('h2', null, 'Demo accounts ', gap('One-click sign-in with no password. The real auth service signs in with a username and password and issues tokens.', true)),
+          h('p', { class: 'sub-h' }, 'Pick a role. The real system also has system admin, faculty and student roles.'),
           h('div', { class: 'accounts' }, ACCOUNTS.map(a => h('button', { type: 'button', class: 'acct', onclick: () => { me = a; tab = 'dash'; render(); } },
             h('span', { class: 'av', 'aria-hidden': 'true' }, initials(a.name)), h('b', null, a.name), h('small', null, a.role), h('span', { class: 'go' }, 'Sign in →'))))))));
   }
 
   // ---------- Dashboard (monitoring) ----------
   function dashView(body) {
+    // As the monitoring dashboard: "active" means SCHEDULED or IN_PROGRESS, and the totals cover those sessions.
     const active = D().sessions.filter(s => sesStatus(s) !== 'COMPLETED').sort((a, b) => a.start - b.start);
-    const live = D().sessions.filter(s => sesStatus(s) === 'IN_PROGRESS');
-    const liveRecs = D().records.filter(r => live.some(s => s.id === r.session));
-    body.append(h('h2', null, `Welcome, ${me.name}`), h('p', { class: 'sub-h' }, 'Live view of today’s exam sessions.'),
+    const liveRecs = D().records.filter(r => active.some(s => s.id === r.session));
+    body.append(h('h2', null, `Welcome, ${me.name}`), h('p', { class: 'sub-h' }, 'Monitoring view of scheduled and in-progress exam sessions.'), gap('The figures come from the backend monitoring service, but the original dashboard page shows fixed sample cards for each role and does not display them.'),
       h('dl', { class: 'stats' },
-        [['Active sessions', live.length], ['Students present', liveRecs.filter(r => r.status === 'PRESENT').length], ['Students late', liveRecs.filter(r => r.status === 'LATE').length],
-          ['Enrolled faces', D().students.filter(s => s.template).length + ' / ' + D().students.length], ['Manual overrides', D().records.filter(r => r.override).length]]
+        [['Active sessions', active.length], ['Students present', liveRecs.filter(r => r.status === 'PRESENT').length], ['Students late', liveRecs.filter(r => r.status === 'LATE').length],
+          ['Manual overrides', liveRecs.filter(r => r.override).length]]
           .map(([k, v]) => h('div', { class: 'stat' }, h('dt', null, k), h('dd', null, String(v))))),
       h('h3', null, 'Sessions'),
       table([
@@ -103,8 +110,7 @@
         { label: 'Time', get: s => `${dt(s.start).slice(5)} – ${hm(s.start + s.dur * MIN)}` },
         { label: 'Status', get: s => statusChip(sesStatus(s)) },
         { label: 'Present / late', cls: 'num', get: s => { const r = recFor(s.id); return `${r.filter(x => x.status === 'PRESENT').length} / ${r.filter(x => x.status === 'LATE').length}`; } },
-        { label: 'Attendance rate', cls: 'num', get: s => { const r = recFor(s.id).filter(x => x.status === 'PRESENT' || x.status === 'LATE').length; return Math.round(r / s.cap * 1000) / 10 + '%'; } },
-        { label: '', cls: 'acts', get: s => sesStatus(s) === 'COMPLETED' ? null : h('button', { class: 'btn xs acc', type: 'button', onclick: () => { checkState.session = s.id; tab = 'checkin'; render(); } }, 'Check in students') }
+        { label: 'Attendance rate', cls: 'num', get: s => { const r = recFor(s.id).filter(x => x.status === 'PRESENT' || x.status === 'LATE').length; return Math.round(r / s.cap * 1000) / 10 + '%'; } }
       ], active, { caption: 'Sessions', empty: 'No upcoming sessions.' }));
   }
 
@@ -146,15 +152,15 @@
 
   // ---------- Students & enrolment ----------
   function studentsView(body) {
-    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Students'), h('p', { class: 'sub-h' }, 'Register students and enrol their face templates. Only ACTIVE students can check in.')),
+    body.append(gap('The original has no student list screen. Its student registration form and face enrolment wizard were not connected to a backend; this screen joins them so enrolment can be tried. The enrolment rules follow the real face service.'),
+      h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Students'), h('p', { class: 'sub-h' }, 'Register students and enrol their face templates. Only ACTIVE students can check in.')),
       h('button', { class: 'btn sm acc', type: 'button', onclick: addStudent }, '+ Register student')),
       table([
         { label: 'Student ID', get: s => h('span', { class: 'mono' }, s.id) }, { label: 'Name', get: s => `${s.first} ${s.last}` }, { label: 'Email', get: s => s.email },
         { label: 'Status', get: s => h('span', { class: 'chip ' + (s.status === 'ACTIVE' ? 'ok' : 'bad') }, s.status) },
         { label: 'Face template', get: s => s.template ? h('span', null, h('span', { class: 'chip ok' }, 'Enrolled'), ' ', h('small', { class: 'muted' }, `quality ${s.template.quality.toFixed(2)} · ${s.template.frames} frame${s.template.frames > 1 ? 's' : ''}`)) : h('span', { class: 'chip warn' }, 'Not enrolled') },
         { label: 'Actions', cls: 'acts', get: s => [h('button', { class: 'btn xs acc', type: 'button', onclick: () => enrol(s) }, s.template ? 'Re-enrol' : 'Enrol face'),
-          s.template ? h('button', { class: 'btn xs', type: 'button', onclick: async () => { if (await confirmBox('Delete template?', `Delete the face template for ${s.first} ${s.last}? They will need to enrol again before checking in.`, 'Delete', true)) { s.template = null; db.save(); render(); } } }, 'Delete template') : null,
-          h('button', { class: 'btn xs', type: 'button', onclick: () => { s.status = s.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'; db.save(); render(); } }, s.status === 'ACTIVE' ? 'Suspend' : 'Activate')] }
+          s.template ? h('button', { class: 'btn xs', type: 'button', onclick: async () => { if (await confirmBox('Delete template?', `Delete the face template for ${s.first} ${s.last}? They will need to enrol again before checking in.`, 'Delete', true)) { s.template = null; db.save(); render(); } } }, 'Delete template') : null] }
       ], D().students, { caption: 'Students' }),
       h('p', { class: 'foot-note' }, 'In the real system the template is a 512-number face embedding, encrypted at rest and stored per student. Here it is an opaque placeholder; no face data is kept.'));
   }
@@ -182,7 +188,9 @@
     const btnCam = h('button', { type: 'button', class: 'btn sm' }, 'Use my camera');
     const btnSample = h('button', { type: 'button', class: 'btn sm acc' }, 'Use sample face');
     let result = null;
-    const r = modal({ title: `Enrol face: ${s.first} ${s.last}`, body: h('div', { class: 'form' }, stage, h('div', { class: 'btn-row' }, btnSample, btnCam), log),
+    const r = modal({ title: `Enrol face: ${s.first} ${s.last}`, body: h('div', { class: 'form' },
+        h('p', { class: 'note2' }, sim('No face detection or embedding runs here'), ' No face is detected or encoded in this page. Sample-face frame qualities are made up; camera frames get real brightness, contrast and sharpness scores with fixed estimates for size, pose and symmetry. The frame-selection rules are the real ones.'),
+        stage, h('div', { class: 'btn-row' }, btnSample, btnCam), log),
       actions: [{ label: 'Cancel', value: null }, { label: 'Save template', value: 'ok', cls: 'acc', submit: true }],
       validate: () => result ? (result.ok ? null : 'Quality too low to enrol. Improve lighting and try again.') : 'Capture frames first.' });
     async function capture(source) {
@@ -224,8 +232,8 @@
         { label: 'Date', get: s => dt(s.start).slice(0, 10) }, { label: 'Time', get: s => `${hm(s.start)} – ${hm(s.start + s.dur * MIN)}` },
         { label: 'Hall', get: s => s.hall }, { label: 'Status', get: s => statusChip(sesStatus(s)) },
         { label: 'Capacity', cls: 'num', get: s => `${recFor(s.id).length} / ${s.cap}` },
-        { label: 'Attendance', get: s => `${recFor(s.id).filter(r => r.status === 'PRESENT' || r.status === 'LATE').length} present` },
-        { label: '', cls: 'acts', get: s => h('button', { class: 'btn xs', type: 'button', onclick: () => { attState.session = s.id; tab = 'attendance'; render(); } }, 'Attendance') }
+        // The original labels the session's record count as "N present"
+        { label: 'Attendance', get: s => `${recFor(s.id).length} present` }
       ], D().sessions.slice().sort((a, b) => a.start - b.start), { caption: 'Exam sessions' }));
   }
 
@@ -247,14 +255,15 @@
     go1.addEventListener('click', () => run('sample'));
     go2.addEventListener('click', () => run('cam'));
     const s = ses(checkState.session);
-    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Exam check-in'), h('p', { class: 'sub-h' }, 'Liveness check, face match, then the attendance rules. Each step shows its result.'))),
+    body.append(gap('In the original the face service and the attendance service are not wired together: the check-in call simply receives a confidence score from the client. Here the simulated face-match similarity is passed on as that confidence score.'),
+      h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Exam check-in'), h('p', { class: 'sub-h' }, 'Liveness check, face match, then the attendance rules. Each step shows its result.'))),
       open.length ? h('div', { class: 'ci' },
         h('div', { class: 'panel2 form' },
           field('Exam session', sSel), field('Student', stSel),
           s ? h('p', { class: 'muted', style: 'font-size:13px;margin:0' }, `Check-in opens ${hm(s.start - RULES.earlyMin * MIN)} · on time until ${hm(s.start + RULES.lateMin * MIN)} · late after that.`) : null,
-          h('label', { class: 'check' }, imp, 'Simulate an impostor (someone else’s face)'),
+          h('label', { class: 'check' }, imp, 'Simulate an impostor (someone else’s face) ', gap('Demo control to show a failed match.', true)),
           h('div', { class: 'btn-row' }, go1, go2),
-          h('p', { class: 'note2' }, 'Nothing leaves your browser. With the camera, frames are checked for image quality only; the match score is simulated.')),
+          h('p', { class: 'note2' }, h('b', null, 'Simulated here: '), 'the liveness check, the face-match score and the hall geofence. Nothing leaves your browser; with the camera, frames are only measured for image quality.')),
         h('div', { class: 'panel2' }, stage, steps)) : h('div', { class: 'empty' }, 'No open exam sessions.'));
 
     async function run(source) {
@@ -262,7 +271,7 @@
       clear(steps);
       if (!student) return toast('Select a student first.', 'bad');
       go1.disabled = go2.disabled = true;
-      const step = (label) => { const li = h('li', { class: 'run' }, h('b', null, label), h('span', null, '…')); steps.append(li); return (ok, text) => { li.className = ok === null ? 'skip' : ok ? 'ok' : 'bad'; li.lastChild.textContent = text; return ok; }; };
+      const step = (label, simulated) => { const li = h('li', { class: 'run' }, h('b', null, label, simulated ? [' ', sim(simulated)] : null), h('span', null, '…')); steps.append(li); return (ok, text) => { li.className = ok === null ? 'skip' : ok ? 'ok' : 'bad'; li.lastChild.textContent = text; return ok; }; };
       const wait = ms => new Promise(r => setTimeout(r, ms));
       let video = null;
       try {
@@ -273,7 +282,7 @@
         }
         if (source === 'sample') clear(stage).append(sampleFace(checkState.impostor ? 'someone-else' : student.id));
         // 1. Liveness: blink detection by eye aspect ratio (from the earlier version of the face service)
-        const live = step('Liveness: blink twice');
+        const live = step('Liveness: blink twice', 'Simulated. Blink liveness exists only in an older version of the face service; the current service has no liveness step.');
         const ear = h('div', { class: 'ear', 'aria-hidden': 'true' }); stage.append(ear);
         let blinks = 0, prevClosed = false;
         for (let i = 0; i < 28; i++) {
@@ -285,9 +294,9 @@
           if (source === 'sample' && (i === 11 || i === 21)) { const f = stage.querySelector('.face'); if (f) f.replaceWith(sampleFace(checkState.impostor ? 'someone-else' : student.id)); }
           await wait(55);
         }
-        live(true, `${blinks} blinks detected (eye aspect ratio below 0.25). Simulated.`);
+        live(true, `${blinks} blinks detected (eye aspect ratio below 0.25). Simulated, following the older face service version.`);
         // 2. Image quality
-        const qs = step('Image quality ≥ 0.35');
+        const qs = step('Image quality ≥ 0.35', video ? null : 'Sample-face quality is made up');
         const q = video ? frameQuality(video).q : 0.62 + Math.random() * 0.25;
         await wait(250);
         if (!qs(q >= RULES.verifyQuality, `quality ${q.toFixed(2)}${video ? ' (measured from your camera)' : ''}`)) throw 'stop';
@@ -296,35 +305,41 @@
         await wait(200);
         if (!tp(!!student.template, student.template ? `found, enrolled ${dt(student.template.at)}` : 'no template: enrol this student first')) throw 'stop';
         // 4. Similarity (simulated) and 1:N uniqueness
-        const sm = step('Face match: similarity ≥ 0.55');
-        const sim = checkState.impostor ? 0.22 + Math.random() * 0.2 : 0.83 + Math.random() * 0.12;
+        const sm = step('Face match: similarity ≥ 0.55', 'No face recognition runs in this page; the score is made up');
+        const score = checkState.impostor ? 0.22 + Math.random() * 0.2 : 0.83 + Math.random() * 0.12;
         const others = D().students.filter(x => x.template && x.id !== student.id).length;
-        const maxOther = checkState.impostor ? sim + 0.15 + Math.random() * 0.2 : 0.18 + Math.random() * 0.25;
+        const maxOther = checkState.impostor ? score + 0.15 + Math.random() * 0.2 : 0.18 + Math.random() * 0.25;
         await wait(450);
-        if (!sm(sim >= RULES.similarity, `similarity ${sim.toFixed(3)} (simulated)`)) throw 'stop';
-        const un = step('Uniqueness against other enrolled faces');
+        if (!sm(score >= RULES.similarity, `similarity ${score.toFixed(3)} (simulated)`)) throw 'stop';
+        const un = step('Uniqueness against other enrolled faces', 'The closest other-template score is made up; the rule (closest other below 0.70, or the match beats it by more than 0.10) is real');
         await wait(250);
-        const uniq = maxOther < RULES.uniqOther || sim > maxOther + RULES.uniqMargin;
+        const uniq = maxOther < RULES.uniqOther || score > maxOther + RULES.uniqMargin;
         if (!un(uniq, `closest of ${others} other templates: ${maxOther.toFixed(3)}`)) throw 'stop';
-        // 5. Attendance rules (as in the attendance service)
-        const ar = step('Attendance rules');
+        // 5. Attendance rules, in the attendance service's order: student/session, duplicate, timing, geofence, confidence
+        const ar = step('Attendance rules: student, session, duplicate, check-in window');
         await wait(250);
         const now = Date.now();
-        const fail = m => { ar(false, m); throw 'stop'; };
-        if (student.status !== 'ACTIVE') fail(`student is ${student.status}; only ACTIVE students can check in`);
-        if (sesStatus(session) === 'COMPLETED') fail('session is completed');
-        if (D().records.some(r => r.session === sid && r.student === student.id)) fail('already checked in to this session');
-        if (now < session.start - RULES.earlyMin * MIN) fail(`too early: check-in opens at ${hm(session.start - RULES.earlyMin * MIN)}`);
-        const conf = Math.round(sim * 10000) / 10000;
-        if (conf < RULES.confidence) fail(`confidence ${conf} is below 0.8`);
+        const fail = (st, m) => { st(false, m); throw 'stop'; };
+        if (student.status !== 'ACTIVE') fail(ar, `student is ${student.status}; only ACTIVE students can check in`);
+        if (sesStatus(session) === 'COMPLETED') fail(ar, 'session is not available for check-in');
+        if (D().records.some(r => r.session === sid && r.student === student.id)) fail(ar, 'already checked in to this session');
+        if (now < session.start - RULES.earlyMin * MIN) fail(ar, `too early: check-in opens at ${hm(session.start - RULES.earlyMin * MIN)}`);
         const status = now > session.start + RULES.lateMin * MIN ? 'LATE' : 'PRESENT';
-        ar(true, `${status} · confidence ${conf} · within the hall geofence (simulated)`);
+        ar(true, `${status} (after start + ${RULES.lateMin} min counts as LATE)`);
+        const geo = step('Location within 50 m of the exam hall', 'No location is read; the device is assumed to be in the hall');
+        await wait(200);
+        geo(true, 'inside the hall geofence (simulated)');
+        const cf = step('Confidence score ≥ 0.8');
+        await wait(200);
+        const conf = Math.round(score * 10000) / 10000;
+        if (conf < RULES.confidence) fail(cf, `confidence ${conf} is below 0.8`);
+        cf(true, `confidence ${conf}`);
         D().records.push({ session: sid, student: student.id, time: now, method: 'FACIAL_RECOGNITION', confidence: conf, status, override: null }); db.save();
         stage.append(h('p', { class: 'verdict ok' }, `✓ ${student.first} ${student.last} checked in: ${status}`));
         toast(`Welcome ${student.first} ${student.last}: ${status}`, 'ok');
       } catch (e) {
         if (e !== 'stop') throw e;
-        stage.append(h('p', { class: 'verdict bad' }, '✗ Not checked in. The invigilator can verify identity manually and override on the Attendance page.'));
+        stage.append(h('p', { class: 'verdict bad' }, '✗ Not checked in.'));
       } finally { stopCam(); if (video) video.srcObject = null; go1.disabled = go2.disabled = false; }
     }
   }
@@ -333,74 +348,88 @@
   const attState = { session: null };
   function attendanceView(body) {
     const list = D().sessions.slice().sort((a, b) => a.start - b.start);
-    if (!attState.session) attState.session = (list.find(s => sesStatus(s) === 'IN_PROGRESS') || list[0])?.id;
+    if (!attState.session || !ses(attState.session)) attState.session = (list.find(s => sesStatus(s) === 'IN_PROGRESS') || list[0])?.id;
     const s = ses(attState.session);
     const sel = select('s', list.map(x => [x.id, `${x.code} · ${x.name} · ${dt(x.start)}`]), attState.session, { id: 'at-ses', class: 'inp' });
     sel.addEventListener('change', () => { attState.session = sel.value; render(); });
+    // As in the original, the board lists attendance records only; a student with no record is simply not listed.
     const recs = recFor(s.id);
-    // Students without a record count as absent once the session is over
-    const rows = D().students.map(st => ({ st, r: recs.find(r => r.student === st.id) })).filter(x => x.r || sesStatus(s) === 'COMPLETED');
+    const rows = recs.map(r => ({ st: stu(r.student) || { id: r.student, first: r.student, last: '' }, r })).sort((a, b) => a.r.time - b.r.time);
     const canOverride = me.role === 'ADMINISTRATOR' || me.role === 'INVIGILATOR';
-    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Attendance'), h('p', { class: 'sub-h' }, `${s.hall} · ${statusChipText(s)}`)),
-      h('button', { class: 'btn sm', type: 'button', onclick: () => exportCsv(s) }, 'Export CSV')),
+    body.append(h('div', { class: 'bar-h' }, h('div', null, h('h2', null, 'Live attendance'), h('p', { class: 'sub-h' }, `${s.hall} · ${statusChipText(s)}`)),
+      h('div', { class: 'btn-row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => exportCsv(s) }, 'Export CSV'),
+        gap('The original CSV export (same columns and file name) is on the faculty Attendance Management page, for the faculty role. Here it sits on this board and exports the session shown.', true))),
       h('div', { class: 'toolbar' }, h('div', { class: 'field' }, h('label', { for: 'at-ses' }, 'Session'), sel)),
       h('dl', { class: 'stats' }, [['Checked in', recs.length + ' / ' + s.cap], ['Present', recs.filter(r => r.status === 'PRESENT').length], ['Late', recs.filter(r => r.status === 'LATE').length],
-        ['Absent', recs.filter(r => r.status === 'ABSENT').length + (sesStatus(s) === 'COMPLETED' ? rows.filter(x => !x.r).length : 0)]].map(([k, v]) => h('div', { class: 'stat' }, h('dt', null, k), h('dd', null, String(v))))),
+        ['Absent', recs.filter(r => r.status === 'ABSENT').length]].map(([k, v]) => h('div', { class: 'stat' }, h('dt', null, k), h('dd', null, String(v))))),
       table([
         { label: 'Student ID', get: x => h('span', { class: 'mono' }, x.st.id) }, { label: 'Name', get: x => `${x.st.first} ${x.st.last}` },
-        { label: 'Check-in Time', get: x => x.r ? dt(x.r.time) : '—' },
-        { label: 'Method', get: x => x.r ? x.r.method.replace('_', ' ').toLowerCase() : '—' },
-        { label: 'Confidence', cls: 'num', get: x => x.r && x.r.confidence != null ? (x.r.confidence * 100).toFixed(1) + '%' : '—' },
-        { label: 'Status', get: x => [statusChip(x.r ? x.r.status : 'ABSENT'), x.r && x.r.override ? h('small', { class: 'muted' }, ` override: ${x.r.override.reason}`) : null] },
-        canOverride ? { label: 'Actions', cls: 'acts', get: x => h('button', { class: 'btn xs', type: 'button', onclick: () => override(s, x.st, x.r) }, 'Override') } : null
-      ].filter(Boolean), rows, { caption: 'Attendance', empty: sesStatus(s) === 'SCHEDULED' ? 'No one has checked in yet. Check-in opens 30 minutes before the start.' : 'No one has checked in yet.' }));
+        { label: 'Check-in Time', get: x => dt(x.r.time) },
+        { label: 'Method', get: x => x.r.method.replace(/_/g, ' ').toLowerCase() },
+        { label: 'Confidence', cls: 'num', get: x => x.r.confidence != null ? (x.r.confidence * 100).toFixed(1) + '%' : '—' },
+        { label: 'Status', get: x => [statusChip(x.r.status), x.r.override ? h('small', { class: 'muted' }, ` override: ${x.r.override.reason}`) : null] },
+        canOverride ? { label: 'Actions', cls: 'acts', get: x => h('button', { class: 'btn xs', type: 'button', onclick: () => override(x.st, x.r) }, 'Override') } : null
+      ].filter(Boolean), rows, { caption: 'Attendance', empty: sesStatus(s) === 'SCHEDULED' ? 'No one has checked in yet. Check-in opens 30 minutes before the start.' : 'No attendance records for this session.' }));
   }
-  const statusChipText = s => `${dt(s.start)} – ${hm(s.start + s.dur * MIN)} · ${sesStatus(s).replace('_', ' ').toLowerCase()}`;
-  async function override(s, st, r) {
+  const statusChipText = s => `${dt(s.start)} – ${hm(s.start + s.dur * MIN)} · ${sesStatus(s).replace(/_/g, ' ').toLowerCase()}`;
+  // Override changes an existing record only (the real service needs a record id), by an INVIGILATOR or ADMINISTRATOR, with a reason.
+  async function override(st, r) {
     const body = h('div', { class: 'form' }, h('p', { class: 'muted' }, `Override attendance status for ${st.first} ${st.last}?`),
-      field('New status', select('status', ['PRESENT', 'LATE', 'ABSENT', 'EXCUSED'], r ? r.status : 'PRESENT')), field('Reason', input('reason', { placeholder: 'e.g. identity checked against ID card' })));
+      field('New status', select('status', ['PRESENT', 'LATE', 'ABSENT', 'EXCUSED', 'PENDING_VERIFICATION'], r.status)),
+      field('Reason', input('reason', { maxlength: 200, placeholder: 'e.g. identity checked against ID card' })));
     const res = await modal({ title: 'Manual override', body, actions: [{ label: 'Cancel', value: null }, { label: 'Override', value: 'ok', cls: 'acc', submit: true }],
-      validate: f => values(f).reason.trim() ? null : 'A reason is required for an override.' });
+      validate: f => { const t = values(f).reason.trim(); return !t ? 'Override reason is required.' : t.length > 200 ? 'Override reason must not exceed 200 characters.' : null; } });
     if (!res) return; const v = values(res.form);
-    const ov = { by: me.name, reason: v.reason.trim() };
-    if (r) Object.assign(r, { status: v.status, override: ov });
-    else D().records.push({ session: s.id, student: st.id, time: Date.now(), method: 'MANUAL_VERIFICATION', confidence: null, status: v.status, override: ov });
+    Object.assign(r, { status: v.status, override: { by: me.name, reason: v.reason.trim() } });
     db.save(); toast('Attendance overridden.', 'ok'); render();
   }
+  // Same headers, N/A fallbacks and file name as the original export; one row per attendance record.
   function exportCsv(s) {
     const q = v => `"${String(v).replace(/"/g, '""')}"`;
     const lines = [['Student ID', 'Student Name', 'Course', 'Date', 'Status', 'Check-in Time', 'Method'].map(q).join(',')];
-    D().students.forEach(st => { const r = recFor(s.id).find(x => x.student === st.id); if (!r && sesStatus(s) !== 'COMPLETED') return;
-      lines.push([st.id, `${st.first} ${st.last}`, `${s.code} - ${s.name}`, dt(s.start).slice(0, 10), r ? r.status : 'ABSENT', r ? dt(r.time) : 'N/A', r ? r.method : 'N/A'].map(q).join(',')); });
+    recFor(s.id).forEach(r => { const st = stu(r.student);
+      lines.push([r.student, st ? `${st.first} ${st.last}` : '', `${s.code} - ${s.name}`, dt(s.start).slice(0, 10), r.status, r.time ? dt(r.time) : 'N/A', r.method || 'N/A'].map(q).join(',')); });
     const a = h('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: `attendance_${new Date().toISOString().slice(0, 10)}.csv` });
     document.body.append(a); a.click(); a.remove(); toast('CSV exported.', 'ok');
   }
 
   // ---------- Reports ----------
+  // Figures come from the attendance service: per-session monitoring stats and per-course student stats.
+  const repState = { course: null };
   function reportsView(body) {
-    const done = D().sessions.filter(s => sesStatus(s) !== 'SCHEDULED');
-    const stats = D().students.map(st => {
-      const att = done.filter(s => recFor(s.id).some(r => r.student === st.id && (r.status === 'PRESENT' || r.status === 'LATE'))).length;
-      return { st, att, total: done.length, rate: done.length ? Math.round(att / done.length * 1000) / 10 : 0 };
+    const courses = [...new Set(D().sessions.map(s => s.code))].sort();
+    if (!courses.includes(repState.course)) repState.course = courses.find(c => D().sessions.filter(s => s.code === c).length > 1) || courses[0];
+    const cSel = select('course', courses.map(c => [c, `${c} · ${D().sessions.find(s => s.code === c).name}`]), repState.course, { id: 'rp-course', class: 'inp' });
+    cSel.addEventListener('change', () => { repState.course = cSel.value; render(); });
+    const cs = D().sessions.filter(s => s.code === repState.course).sort((a, b) => a.start - b.start);
+    // Per-course student stats, as the real service computes them: any record in a session counts as attending it,
+    // divided by every session of the course; students with no record in the course are not listed.
+    const ids = [...new Set(cs.flatMap(s => recFor(s.id).map(r => r.student)))];
+    const stats = ids.map(id => {
+      const att = cs.filter(s => recFor(s.id).some(r => r.student === id)).length;
+      return { st: stu(id) || { id, first: id, last: '' }, att, total: cs.length, rate: Math.round(att / cs.length * 1000) / 10 };
     }).sort((a, b) => b.rate - a.rate);
-    body.append(h('h2', null, 'Reports'), h('p', { class: 'sub-h' }, 'Per-session summary and each student’s attendance rate over sessions that have started.'),
+    body.append(gap('The original Reports page is a placeholder: its reporting service was never built. This screen shows figures the attendance service does compute (per-session monitoring stats and per-course student attendance rates), which the original has no screen for.'),
+      h('h2', null, 'Reports'), h('p', { class: 'sub-h' }, 'Per-session summary and each student’s attendance rate for one course.'),
+      h('div', { class: 'toolbar' }, h('div', { class: 'field' }, h('label', { for: 'rp-course' }, 'Course'), cSel)),
       h('h3', null, 'Sessions'),
       table([
-        { label: 'Course', get: s => `${s.code} · ${s.name}` }, { label: 'Date', get: s => dt(s.start).slice(0, 10) },
+        { label: 'Date', get: s => dt(s.start).slice(0, 10) }, { label: 'Hall', get: s => s.hall }, { label: 'Status', get: s => statusChip(sesStatus(s)) },
         { label: 'Present', cls: 'num', get: s => String(recFor(s.id).filter(r => r.status === 'PRESENT').length) },
         { label: 'Late', cls: 'num', get: s => String(recFor(s.id).filter(r => r.status === 'LATE').length) },
+        { label: 'Absent', cls: 'num', get: s => String(recFor(s.id).filter(r => r.status === 'ABSENT').length) },
         { label: 'Overrides', cls: 'num', get: s => String(recFor(s.id).filter(r => r.override).length) },
         { label: 'Rate', cls: 'num', get: s => Math.round(recFor(s.id).filter(r => r.status === 'PRESENT' || r.status === 'LATE').length / s.cap * 1000) / 10 + '%' }
-      ], done, { caption: 'Session summary', empty: 'No session has started yet.' }),
+      ], cs, { caption: 'Session summary', empty: 'No sessions for this course.' }),
       h('h3', { style: 'margin-top:22px' }, 'Students'),
       table([
         { label: 'Student ID', get: x => h('span', { class: 'mono' }, x.st.id) }, { label: 'Name', get: x => `${x.st.first} ${x.st.last}` },
         { label: 'Sessions attended', cls: 'num', get: x => `${x.att} / ${x.total}` },
         { label: 'Attendance rate', get: x => h('span', { class: 'rate' }, h('i', { style: `width:${Math.max(2, x.rate)}px`}), h('b', null, x.rate + '%')) }
-      ], stats, { caption: 'Student attendance' }));
+      ], stats, { caption: 'Student attendance', empty: 'No attendance records for this course yet.' }));
   }
 
-  onReset(() => { stopCam(); db.reset(); me = null; tab = 'dash'; checkState.session = null; checkState.student = ''; attState.session = null; render(); });
+  onReset(() => { stopCam(); db.reset(); me = null; tab = 'dash'; checkState.session = null; checkState.student = ''; attState.session = null; repState.course = null; render(); });
   window.addEventListener('pagehide', stopCam);
   render();
 })();
