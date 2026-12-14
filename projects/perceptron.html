@@ -72,7 +72,16 @@
             <button class="btn primary" id="agent-play" type="button" aria-pressed="true">Pause</button>
             <button class="btn" id="agent-restart" type="button">Restart</button>
             <button class="btn" id="agent-sound" type="button" aria-pressed="true">Sound on</button>
-            <span class="sp">Speed
+            <span class="sp" id="agent-levels" hidden>Level
+              <span class="seg num" role="group" aria-label="Level">
+                <button type="button" data-level="1" aria-pressed="true">1</button>
+                <button type="button" data-level="2" aria-pressed="false">2</button>
+                <button type="button" data-level="3" aria-pressed="false">3</button>
+                <button type="button" data-level="4" aria-pressed="false">4</button>
+                <button type="button" data-level="5" aria-pressed="false">5</button>
+              </span>
+            </span>
+            <span class="sp" id="agent-speeds">Speed
               <span class="seg num" role="group" aria-label="Speed">
                 <button type="button" data-speed="1" aria-pressed="true">1×</button>
                 <button type="button" data-speed="5" aria-pressed="false">5×</button>
@@ -100,7 +109,7 @@
             </span>
           </div>
           <canvas id="agent-net" role="img" aria-label="Diagram of the network: twelve inputs on the left, hidden units in the middle, four direction outputs on the right. Links are coloured by weight."></canvas>
-          <p class="hint"><i class="k pos"></i>positive weight<i class="k neg"></i>negative weight · brighter nodes are more active · changing the depth starts training again</p>
+          <p class="hint"><i class="k pos"></i>positive weight<i class="k neg"></i>negative weight · brighter nodes are more active · changing the depth loads that network's saved weights</p>
 
           <h3>Outputs <small>expected reward for each direction</small></h3>
           <div class="bars" id="agent-out"></div>
@@ -129,9 +138,9 @@
         <li><h3>Twelve inputs</h3><p>Three readings for each of the four directions: whether it is a wall, how close the nearest light is that way (the shortest way stands out), and how close a chaser is that way.</p></li>
         <li><h3>One, two or three layers</h3><p>With one layer the inputs connect straight to the outputs, which is a classic perceptron. Two and three layers add hidden layers of eight tanh units each, trained with backpropagation.</p></li>
         <li><h3>Four outputs</h3><p>One value per direction: the reward the network expects if it goes that way. The agent takes the highest value among the directions that are open.</p></li>
-        <li><h3>Learning from reward</h3><p>A light is worth +1, being caught −20, and every move costs a little. After each move the network is nudged towards the reward it received plus 0.8 times the best value of the new position (Q-learning). It also replays twelve remembered moves to steady the training.</p></li>
-        <li><h3>Exploring</h3><p>It starts with 30% random moves and settles at 1%, so early runs look clumsy and later runs look deliberate.</p></li>
-        <li><h3>Playing it yourself</h3><p>In manual mode you steer with the arrow keys, W A S D, or by swiping. You have three lives, and each maze you clear starts a harder level: more chasers, then keener ones, then faster ones. The network keeps learning from your moves, and the panel shows where it would have gone instead.</p></li>
+        <li><h3>Learning from reward</h3><p>A light is worth +0.1, being caught −2, and every move costs a little. After each move the network is nudged towards the reward it received plus 0.8 times the best value of the new position (Q-learning). Three things keep the training steady and quick: it replays remembered moves, with the ones where it was caught coming up more often; it learns each move in all four rotations, because the inputs are the same for every direction; and its targets come from a copy of the network that only catches up now and then.</p></li>
+        <li><h3>Exploring</h3><p>It starts with 30% random moves and settles at 1%. The page opens with weights saved after 600 training runs, so it already plays sensibly, and it keeps learning as you watch. Press Reset weights to see it learn from nothing.</p></li>
+        <li><h3>Playing it yourself</h3><p>In manual mode you steer with the arrow keys, W A S D, or by swiping. You have three lives, and each maze you clear starts a harder level with a new layout, and you can also jump straight to any of the five: more chasers, then keener ones, then faster ones. The network keeps learning from your moves, and the panel shows where it would have gone instead.</p></li>
       </ol>
     </div>
   </section>
@@ -140,7 +149,7 @@
     <div class="wrap">
       <h2>What to expect</h2>
       <div class="prose">
-        <p>The first runs end quickly. Set the speed to 100× and the learning curve climbs within a minute or two. In a 300-run test of each depth, the single layer cleared the maze in fewer than one in ten of its last hundred runs, while the two and three-layer networks cleared it in roughly one in four to one in three. Results vary from one training session to the next.</p>
+        <p>With the saved weights, the one and two-layer networks cleared the maze in about 60% of 200 test runs, and the three-layer network in about 45%. From nothing, the first runs end quickly; at 100× the one and two-layer networks usually start clearing mazes within a few dozen runs. Training is noisy, so the same network can play better or worse a few hundred runs later.</p>
         <p>This started as a Python project: a single-layer perceptron built with NumPy and Pygame. This version extends it with hidden layers, backpropagation and Q-learning, written in plain JavaScript with no libraries.</p>
       </div>
       <ul class="tags" style="margin-top:20px">

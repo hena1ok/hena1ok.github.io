@@ -443,3 +443,4 @@ main,footer,.nav{transition:opacity .35s}
 .demo-strip{margin-top:16px}
 @media(max-width:940px){.lab{grid-template-columns:1fr}.board{max-width:620px;width:100%;margin:0 auto}}
 @media(max-width:520px){.board,.brain{padding:14px}.tally:not(.two){grid-template-columns:repeat(3,minmax(0,1fr))}.tally:not(.two) div:nth-child(4){border-left:0}.tally:not(.two) div:nth-child(n+4){border-top:1px solid var(--line)}.controls .sp{margin-left:0;width:100%}#agent-net{height:280px}.seg button{padding:0 11px}.brain .foot{grid-template-columns:1fr}}
+.controls .sp[hidden]{display:none}

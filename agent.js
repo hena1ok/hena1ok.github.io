@@ -19,20 +19,27 @@
     '100000010000001',
     '111111111111111'
   ];
+  // One layout per level for people playing. The network trains on the first.
+  const MAZES = [MAZE,
+    ['111111111111111', '100000000000001', '101111101111101', '101000000000101', '101011101110101', '100010000010001', '101010111010101', '100000000000001', '101010111010101', '100010000010001', '101011101110101', '101000000000101', '101111101111101', '100000000000001', '111111111111111'],
+    ['111111111111111', '100000000000001', '101101101101101', '100000000000001', '101011101110101', '100010000010001', '111010101010111', '100000101000001', '111010101010111', '100010000010001', '101011101110101', '100000000000001', '101101101101101', '100000000000001', '111111111111111'],
+    ['111111111111111', '100000010000001', '101110010011101', '100000000000001', '101011101110101', '101000010000101', '100010000010001', '111011000110111', '100010000010001', '101000010000101', '101011101110101', '100000000000001', '101110010011101', '100000010000001', '111111111111111'],
+    ['111111111111111', '100000000000001', '101010111010101', '101000000000101', '100011010110001', '101000010000101', '101110000011101', '100000111000001', '101110000011101', '101000010000101', '100011010110001', '101000000000101', '101010111010101', '100000000000001', '111111111111111']
+  ];
   const N = 15, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], DIR_NAMES = ['Right', 'Down', 'Left', 'Up'], ARROWS = ['→', '↓', '←', '↑'];
   const INPUTS = 12, HIDDEN = 8;
   const GAMMA = 0.8, LR = 0.005, EPS_START = 0.3, EPS_END = 0.01, EPS_DECAY = 0.996;
   // Level 1 is what the network trains on. Later levels are for people: more chasers, keener, then faster.
   const LEVELS = [
-    { n: 3, chase: 0.1, fast: false },
-    { n: 3, chase: 0.35, fast: false },
-    { n: 4, chase: 0.5, fast: false },
-    { n: 4, chase: 0.6, fast: true },
-    { n: 5, chase: 0.75, fast: true }
+    { maze: 0, n: 3, chase: 0.1, fast: false },
+    { maze: 1, n: 3, chase: 0.35, fast: false },
+    { maze: 2, n: 4, chase: 0.5, fast: false },
+    { maze: 3, n: 4, chase: 0.6, fast: true },
+    { maze: 4, n: 5, chase: 0.75, fast: true }
   ];
-  const STARTS = [[1, 13], [13, 1], [13, 13], [7, 7], [7, 11]];
+  const STARTS = [[1, 13], [13, 1], [13, 13], [7, 7], [7, 11]];   // chasers start here, or on the nearest open cell
   let rules = LEVELS[0];
-  const MOVE_CAP = 900, REPLAY = 12, MEMORY = 3000, BASE_MS = 150;
+  const MOVE_CAP = 900, REPLAY = 12, MEMORY = 3000, CAUGHT_SHARE = 0.25, SYNC = 400, BASE_MS = 150;
 
   // ---- Network: tanh hidden layers, linear outputs (one expected-reward value per direction)
   const makeNet = depth => {
@@ -62,7 +69,7 @@
   const train = (net, x, action, target) => {                 // one backpropagation step
     const acts = forward(net, x), L = net.W.length;
     let delta = [0, 0, 0, 0];
-    delta[action] = Math.max(-5, Math.min(5, acts[L][action] - target));
+    delta[action] = Math.max(-0.5, Math.min(0.5, acts[L][action] - target));
     for (let l = L - 1; l >= 0; l--) {
       const prev = acts[l], back = l > 0 ? new Array(prev.length).fill(0) : null, Wl = net.W[l];
       for (let j = 0; j < Wl.length; j++) {
@@ -77,9 +84,19 @@
     }
   };
 
+  // Weights saved after 600 training runs of each depth, so the page opens with a network that already plays.
+  const SAVED = {
+    1: {"W":[[[0.508,0.026,0.002,0.035,0.215,0.066,0.083,0.07,-2.259,0.048,-0.035,-0.056],[0.021,0.49,0.033,0,0.07,0.222,0.057,0.072,-0.035,-2.259,0.028,-0.011],[0.006,0.014,0.394,0.035,0.081,0.065,0.215,0.063,-0.016,-0.036,-2.244,0.031],[0.023,-0.005,0.03,0.009,0.069,0.085,0.06,0.213,0.044,-0.029,-0.034,-2.266]]],"B":[[-0.033,-0.023,-0.033,-0.017]]},
+    2: {"W":[[[-0.407,-0.034,-0.16,0.129,-0.243,-0.402,0.254,-0.154,-0.293,0.212,-0.274,5.518],[-0.24,-0.005,-0.164,0.039,-0.232,0.278,-0.464,0.162,-0.789,-0.404,-0.632,-0.257],[0.094,0.308,-0.067,0.429,0.331,0.039,0.033,0.243,-0.155,0.219,-6.096,0.337],[-0.043,0.054,0.03,-0.009,-0.144,0.86,-0.21,0.173,0.263,0.697,0.841,0.07],[0.384,-0.051,-0.089,-0.145,0.28,0.195,-0.53,0.149,0.354,-0.246,0.087,-1.529],[0.286,-0.763,0.412,0.029,0.306,0.053,0.079,0.491,0.107,-5.94,0.339,-0.324],[-0.502,0.397,0.048,0.181,0.112,0.271,0.368,0.263,-6.196,0.348,-0.16,0.008],[-0.286,0.02,0.093,-0.069,-0.528,0.077,0.242,-0.576,-0.054,0.148,-0.013,-0.117]],[[0.028,-0.575,0.163,0.146,0.317,0.095,1.294,-0.18],[-0.08,-0.396,0.196,0.368,-0.151,1.285,0.107,0.007],[-0.232,-0.535,1.306,0.298,-0.437,0.177,0.156,-0.063],[-1.535,-0.012,0.059,0.178,-0.996,0.086,0.019,-0.302]]],"B":[[-3.014,1.539,3.187,-1.285,1.387,3.126,3.314,0.442],[-1.001,-0.787,-0.652,-0.48]]},
+    3: {"W":[[[0.189,0.457,-0.363,0.324,-0.407,-0.246,-0.082,0.146,0.638,1.095,-1.353,0.259],[0.272,0.289,0.761,0.515,0.01,0.325,0.385,0.57,0.343,0.133,0.399,-0.106],[0.046,0.165,0.569,-0.035,0.308,0.305,-0.429,-0.578,-0.386,-0.011,0.985,0.152],[0.367,0.938,0.764,-0.083,-0.1,-0.188,-0.105,-0.056,0.943,2.31,1.996,0.04],[-0.28,0.385,-0.254,-1.251,0.154,0.178,0.053,-0.001,-0.757,0.653,-0.739,-2.793],[-1.295,0.516,0.14,0.585,-0.176,0.263,0.03,0.159,-2.412,0.639,0.195,0.976],[0.458,-0.246,0.254,-0.207,-0.256,0.323,-0.055,0.064,1.27,-1.137,0.587,-0.594],[-0.606,-0.727,0.767,-0.093,-0.291,-0.588,0.152,0.306,-1.077,-0.753,1.303,-0.642]],[[1.685,-1.046,-0.86,-2.54,0.97,-0.265,-0.818,-1.316],[-0.027,0.167,0.442,0.978,-0.764,0.339,-0.052,-0.167],[-0.258,-0.498,0.853,-0.077,0.071,-0.002,-0.031,-0.358],[-0.485,-1.198,0.379,-1.418,1.077,2.728,-1.025,1.23],[0.465,-0.213,-0.124,0.258,-0.181,0.014,0.15,0.364],[-0.827,-0.85,0.144,-2.898,-0.732,-0.857,1.413,1.296],[-0.103,-0.368,-0.213,-1.161,0.551,0.269,0.201,0.098],[0.236,0.761,0.165,0.129,-3.262,1.038,-0.973,-0.947]],[[0.141,-0.069,-0.172,1.348,-0.701,0.125,-0.657,-0.046],[0.173,0.415,-0.229,0.08,-0.758,1.412,-0.354,-0.163],[1.398,0.509,-0.376,0.077,-0.705,0.14,-0.186,-0.123],[0.21,0.724,-0.399,0.038,-0.56,0.168,-0.008,-1.416]]],"B":[[-0.146,-1.749,-0.255,-2.605,1.993,0.462,0.225,0.778],[1.041,-0.379,0.293,0.367,0.649,1.04,0.018,-0.578],[-0.566,-0.521,-0.441,-0.571]]}
+  };
+
   // ---- Game and learning state
-  let depth = 2, net = makeNet(depth), eps = EPS_START, memory = [], updates = 0;
+  const copyNet = n => ({ sizes: n.sizes, W: n.W.map(l => l.map(r => r.slice())), B: n.B.map(b => b.slice()) });
+  let depth = 2, net = makeNet(depth), steady = copyNet(net), sinceSync = 0, eps = EPS_START, memory = [], mishaps = [], updates = 0;
   let grid, agent, chasers, score, moves, tick, over, obs, acts;
+  let idle = 0;                                                // moves since the last light
+  let frozen = false;                                         // true: play with the current weights, no learning, no random moves
   let run = 0, best = 0, cleared = 0, history = [], lastChoice = -1, netPick = -1, explored = false;
   const TOTAL = MAZE.join('').split('0').length - 2;          // lights in a full maze (start cell is empty)
   const wall = (x, y) => grid[y][x] === 1;
@@ -118,20 +135,33 @@
   const look = () => { obs = features(); acts = forward(net, obs); netPick = best4(acts[acts.length - 1], valid()); };
   const respawn = () => {                                      // back to the start positions, lights stay as they are
     agent = { x: 1, y: 1, px: 1, py: 1, dir: 0 };
-    chasers = STARTS.slice(0, rules.n).map(([x, y]) => ({ x, y, px: x, py: y }));
-    tick = 0; over = ''; lastChoice = -1; explored = false;
+    const taken = new Set();
+    chasers = STARTS.slice(0, rules.n).map(([tx, ty]) => {
+      let pick = null;
+      for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+        if (wall(x, y) || taken.has(x + y * N) || x + y < 8) continue;
+        const d = Math.abs(x - tx) + Math.abs(y - ty);
+        if (!pick || d < pick.d) pick = { x, y, d };
+      }
+      taken.add(pick.x + pick.y * N);
+      return { x: pick.x, y: pick.y, px: pick.x, py: pick.y };
+    });
+    tick = 0; idle = 0; over = ''; lastChoice = -1; explored = false;
     look();
   };
   const reset = () => {
-    grid = MAZE.map(r => r.split('').map(Number));
+    grid = MAZES[rules.maze].map(r => r.split('').map(Number));
     grid[1][1] = 2;
     score = 0; moves = 0; run++;
     respawn();
   };
-  const learnFrom = t => {
+  // The inputs are the same three readings for each direction, so a remembered move is just as true turned by 90, 180 or 270 degrees.
+  const turn = (x, k) => x.map((v, i) => x[i - i % 4 + ((i % 4) - k + 4) % 4]);
+  const learnFrom = (t, k) => {
     let target = t.r;
-    if (!t.done) { const q = forward(net, t.x2); target += GAMMA * Math.max(...t.ok.map(i => q[q.length - 1][i])); }
-    train(net, t.x, t.a, target);
+    if (!t.done) { const q = forward(steady, t.x2);       // a copy that only catches up now and then keeps the targets from chasing themselves
+      target += GAMMA * Math.max(...t.ok.map(i => q[q.length - 1][i])); }
+    train(net, k ? turn(t.x, k) : t.x, (t.a + k) % 4, target);
   };
   const caught = () => chasers.some(c => (c.x === agent.x && c.y === agent.y) || (c.x === agent.px && c.y === agent.py && c.px === agent.x && c.py === agent.y));
   const moveChasers = () => {
@@ -149,38 +179,48 @@
     const x = obs;
     agent.px = agent.x; agent.py = agent.y;
     chasers.forEach(c => { c.px = c.x; c.py = c.y; });
-    let r = -0.02;
+    let r = -0.002;
     if (action >= 0) {
       agent.dir = action; agent.x += DIRS[action][0]; agent.y += DIRS[action][1];
-      if (grid[agent.y][agent.x] === 0) { grid[agent.y][agent.x] = 2; score += 10; r += 1; }
+      if (grid[agent.y][agent.x] === 0) { grid[agent.y][agent.x] = 2; score += 10; r += 0.1; idle = 0; }
     }
-    lastChoice = action; moves++; tick++;
+    lastChoice = action; moves++; tick++; idle++;
     let dead = caught();
     if (!dead && (rules.fast ? tick % 3 !== 0 : tick % 2 === 0)) { moveChasers(); dead = caught(); }   // chasers move at half the agent's speed, two thirds on fast levels
-    if (dead) { over = 'caught'; r = -20; }
-    else if (!grid.some(row => row.includes(0))) { over = 'cleared'; cleared++; r += 3; }
+    if (dead) { over = 'caught'; r = -2; }
+    else if (!grid.some(row => row.includes(0))) { over = 'cleared'; cleared++; r += 0.3; }
     else if (capped && moves >= MOVE_CAP) over = 'timeout';
     if (capped && score > best) best = score;
     if (!over) look();
-    if (action >= 0 && over !== 'timeout') {
+    if (!frozen && action >= 0 && over !== 'timeout') {
       const t = { x, a: action, r, done: over === 'caught' || over === 'cleared', x2: obs, ok: over ? [] : valid() };
       memory.push(t); if (memory.length > MEMORY) memory.shift();
-      learnFrom(t);
-      for (let k = 0; k < REPLAY; k++) learnFrom(memory[Math.floor(Math.random() * memory.length)]);
-      updates += 1 + REPLAY;
+      if (over === 'caught') { mishaps.push(t); if (mishaps.length > 300) mishaps.shift(); }
+      for (let k = 0; k < 4; k++) learnFrom(t, k);
+      for (let k = 0; k < REPLAY; k++) {                       // replay old moves; being caught is rare, so those are replayed more often
+        const from = mishaps.length && Math.random() < CAUGHT_SHARE ? mishaps : memory;
+        learnFrom(from[Math.floor(Math.random() * from.length)], Math.floor(Math.random() * 4));
+      }
+      updates += 4 + REPLAY;
+      if (++sinceSync >= SYNC) { steady = copyNet(net); sinceSync = 0; }
     }
     if (over) history.push({ score, how: over, manual: !capped });
   };
   const autoStep = () => {
     const ok = valid();
-    explored = Math.random() < eps;
+    explored = Math.random() < Math.max(frozen ? 0 : eps, idle > 30 ? 0.25 : 0);   // restless: a long dry spell means more random moves
     step(explored ? ok[Math.floor(Math.random() * ok.length)] : netPick, true);
-    if (eps > EPS_END) eps = Math.max(EPS_END, eps * EPS_DECAY);
+    if (!frozen && eps > EPS_END) eps = Math.max(EPS_END, eps * EPS_DECAY);
   };
-  const forget = d => { depth = d; net = makeNet(d); eps = EPS_START; memory = []; updates = 0; run = 0; best = 0; cleared = 0; history = []; reset(); };
+  const forget = (d, scratch) => {                             // scratch: random weights; otherwise the saved ones
+    depth = d; net = makeNet(d); eps = EPS_START;
+    if (!scratch) { net = copyNet({ sizes: net.sizes, W: SAVED[d].W, B: SAVED[d].B }); eps = EPS_END; }
+    steady = copyNet(net); sinceSync = 0; memory = []; mishaps = []; updates = 0; run = 0; best = 0; cleared = 0; history = []; reset(); };
+
+  const practice = n => { for (let i = 0; i < n; i++) { reset(); while (!over) autoStep(); } };
 
   if (typeof document === 'undefined') {                      // headless use: lets the learning be checked outside a browser
-    module.exports = { forget, reset, autoStep, state: () => ({ over, score, history, cleared, eps }), TOTAL };
+    module.exports = { forget, reset, autoStep, practice, setRules: i => { rules = LEVELS[i]; }, state: () => ({ over, score, history, cleared, eps, net, obs, lastChoice }), freeze: f => { frozen = f; }, load: n => { net = n; steady = copyNet(n); }, TOTAL };
     return;
   }
 
@@ -195,7 +235,7 @@
   let level = 1, lives = 3, banked = 0, high = 0;             // manual play: level, lives, points from earlier levels
   try { high = +localStorage.getItem('maze-high') || 0; } catch (e) {}
   const total = () => banked + score;
-  reset();
+  forget(depth);
 
   // ---- Sound: short synthesised tones, nothing to download
   let audio = null, soundOn = true, blip = 0, speed = 1;
@@ -339,6 +379,7 @@
       el.classList.toggle('off', !on);
     });
     const you = mode === 'manual';
+    if (you) press('[data-level]', 'level', level);
     $('agent-score').textContent = you ? total() : score;
     $('agent-best').textContent = you ? Math.max(high, total()) : best; $('agent-best-l').textContent = you ? 'High score' : 'Best';
     $('agent-run').textContent = you ? level : run; $('agent-run-l').textContent = you ? 'Level' : 'Run';
@@ -356,7 +397,7 @@
       drawnRuns = history.length;
       const recent = history.slice(-40);
       curve.innerHTML = recent.length
-        ? recent.map(h => '<i class="' + (h.how === 'cleared' ? 'win' : '') + (h.manual ? ' you' : '') + '" style="height:' + Math.max(4, 100 * h.score / (TOTAL * 10)) + '%" title="' + (h.manual ? 'You' : 'Network') + ': ' + h.score + '"></i>').join('')
+        ? recent.map(h => '<i class="' + (h.how === 'cleared' ? 'win' : '') + (h.manual ? ' you' : '') + '" style="height:' + Math.min(100, Math.max(4, 100 * h.score / (TOTAL * 10))) + '%" title="' + (h.manual ? 'You' : 'Network') + ': ' + h.score + '"></i>').join('')
         : '<span>Scores appear here as runs finish.</span>';
     }
     drawNet();
@@ -373,8 +414,11 @@
     level = 1; lives = 3; banked = 0; rules = LEVELS[0];
     reset(); settle();
   };
+  const ruleFor = l => Object.assign({}, LEVELS[Math.min(l, LEVELS.length) - 1], { maze: (l - 1) % MAZES.length });
+  const startAt = l => { level = l; lives = 3; banked = 0; rules = ruleFor(l); reset(); settle(); };
+  document.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { if (mode === 'manual') startAt(+b.dataset.level); }));
   const carryOn = () => {                                      // manual play: what happens after a banner
-    if (over === 'cleared') { banked += score; level++; rules = LEVELS[Math.min(level, LEVELS.length) - 1]; reset(); settle(); }
+    if (over === 'cleared') { banked += score; level++; rules = ruleFor(level); reset(); settle(); }
     else if (lives > 0) { respawn(); settle(); }
     else fresh();
     sfx.start();
@@ -394,6 +438,7 @@
     mode = m; press('[data-mode]', 'mode', m);
     board.classList.toggle('manual', m === 'manual');
     pad.hidden = m !== 'manual';
+    $('agent-speeds').hidden = m === 'manual'; $('agent-levels').hidden = m !== 'manual';
     document.querySelectorAll('[data-speed]').forEach(b => { b.disabled = m === 'manual'; });
     if (m === 'manual' && !playing) { playing = true; label(); }
     fresh(); fit();
@@ -401,7 +446,7 @@
   const steer = d => { if (mode !== 'manual') return; if (over) { carryOn(); return; } if (waiting) sfx.start(); wanted = d; waiting = false; if (!playing) { playing = true; label(); } };
   playBtn.addEventListener('click', () => { playing = !playing; label(); });
   $('agent-restart').addEventListener('click', fresh);
-  $('agent-forget').addEventListener('click', () => { forget(depth); fresh(); run = 1; panel(); });
+  $('agent-forget').addEventListener('click', () => { forget(depth, true); fresh(); run = 1; panel(); });
   document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { speed = +b.dataset.speed; press('[data-speed]', 'speed', speed); }));
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   document.querySelectorAll('[data-layers]').forEach(b => b.addEventListener('click', () => {
