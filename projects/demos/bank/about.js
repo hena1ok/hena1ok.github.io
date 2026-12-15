@@ -4,7 +4,7 @@ export const product = { name: 'OBMS Online Banking', mark: 'OB', tagline: 'Cust
 export const about = {
   product: product.name,
   origin: 'OBMS (Online Bank Management System) started as a HiLCoE university project: a server-rendered banking application with customer, teller, administrator and support roles.',
-  repo: 'https://github.com/hena1ok/OBMS',
+  repo: null, // the repository is private now; the live multi-bank app is linked from the portfolio pages
   stack: 'Spring Boot 3, Spring Security 6 (BCrypt, CSRF), Thymeleaf with Bootstrap, JPA on MySQL.',
   summary: 'This build keeps the original domain (accounts, deposits, withdrawals, transfers, loans, ATMs, branches, users and roles) and the original transaction validation messages, and rebuilds the front end as three complete workspaces.',
   simulated: [
