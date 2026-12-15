@@ -51,7 +51,7 @@ export function openEnrolment(ctx, student) {
     stopCamera();
     if (video) { video.srcObject = null; clear(stageEl).append(sampleFace(student.studentNo)); }
     result = aggregateEnrolment(frames); source = src;
-    clear(log).append(
+    clear(log).append(h('div', null,
       h('ul', { class: 'ec-frames', 'aria-label': 'Frame qualities' }, frames.map((q, i) => {
         const use = result.keptIdx.includes(i), drop = q < RULES.frameQuality;
         return h('li', { class: 'ec-fq ' + (use ? 'use' : drop ? 'drop' : '') }, q.toFixed(2), h('span', { class: 'sr-only' }, use ? ' used' : drop ? ' dropped' : ' not used'));
@@ -59,7 +59,7 @@ export function openEnrolment(ctx, student) {
       h('p', null, result.ok
         ? `Kept the best ${result.used} frames at or above ${RULES.frameQuality}; template quality ${result.quality.toFixed(2)}. Ready to save.`
         : result.error),
-      src === 'camera' ? h('p', { class: 'k-muted' }, 'Brightness, contrast and sharpness were measured from your camera frames; face size, pose and symmetry are fixed estimates because no face detector runs here. The frames were discarded.') : null);
+      src === 'camera' ? h('p', { class: 'k-muted' }, 'Brightness, contrast and sharpness were measured from your camera frames; face size, pose and symmetry are fixed estimates because no face detector runs here. The frames were discarded.') : null));
     busy = false; syncButtons();
   }
 

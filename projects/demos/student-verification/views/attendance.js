@@ -5,7 +5,7 @@ import { pageHeader, statCards, card, button, emptyState, linkButton } from '../
 import { dataTable } from '../../kit/table.js';
 import { time, dateTime, label, num, pct } from '../../kit/format.js';
 import { RULES, ATTENDANCE_STATUSES, sessionStats, sessionStatus, effectiveStatus, canOverrideSession, applyOverride, attendanceCsv, csvFilename, findStudent, fullName, windowText, findSession } from '../rules.js';
-import { frag, statusBadge, downloadCsv, toFormResult, sessionTitle, sessionWhen, rateText, fieldBox, picked } from './common.js';
+import { frag, commit, statusBadge, downloadCsv, asForm, sessionTitle, sessionWhen, rateText, fieldBox, picked } from './common.js';
 
 async function overrideDialog(ctx, session, student, record) {
   let done = null;
@@ -18,7 +18,7 @@ async function overrideDialog(ctx, session, student, record) {
       { name: 'reason', label: 'Reason', type: 'textarea', required: true, maxlength: RULES.reasonMax, rows: 3, placeholder: 'e.g. Identity checked against the student ID card', hint: `Required, up to ${RULES.reasonMax} characters.`,
         validate: v => v.length > RULES.reasonMax ? `Override reason must not exceed ${RULES.reasonMax} characters.` : null }
     ],
-    onSubmit: values => { const r = ctx.store.update(s => applyOverride(s, { user: ctx.user, sessionId: session.id, studentId: student.id, status: values.status, reason: values.reason, now: Date.now() })); if (r.ok) done = r.record; return toFormResult(r); }
+    onSubmit: values => { const r = commit(ctx.store, s => applyOverride(s, { user: ctx.user, sessionId: session.id, studentId: student.id, status: values.status, reason: values.reason, now: Date.now() })); if (r.ok) done = r.record; return asForm(r); }
   });
   if (v && done) toast(`${fullName(student)}: status set to ${label(done.status)}.`);
 }
@@ -28,7 +28,7 @@ export function attendanceBoard(ctx, session) {
   const now = Date.now(), st = ctx.state;
   const stats = sessionStats(st, session, now);
   const status = sessionStatus(session, now);
-  const canOverride = canOverrideSession(ctx.user, session, now);
+  const canOverride = canOverrideSession(ctx.user, session, now, st.settings);
   const rows = session.roster.map(id => findStudent(st, id)).filter(Boolean).map(s => {
     const record = st.records.find(r => r.sessionId === session.id && r.studentId === s.id) || null;
     return { s, record, status: effectiveStatus(st, session, s.id, now) };
@@ -41,9 +41,9 @@ export function attendanceBoard(ctx, session) {
       { label: 'Present', value: num(stats.present), tone: 'ok' },
       { label: 'Late', value: num(stats.late), tone: stats.late ? 'warn' : '' },
       status === 'COMPLETED' ? { label: 'Absent', value: num(stats.absent), tone: stats.absent ? 'bad' : '' } : { label: 'Not checked in', value: num(stats.notCheckedIn) },
-      { label: 'Attendance rate', value: rateText(stats.rate), tone: 'info', hint: `${stats.overrides} override${stats.overrides === 1 ? '' : 's'} · ${stats.refused} refused` }
+      { label: 'Attendance rate', value: rateText(stats.rate), tone: 'info', hint: `${stats.overrides} override${stats.overrides === 1 ? '' : 's'} · ${stats.manual} manual ID · ${stats.refused} refused` }
     ]),
-    card({ title: 'Roster and attendance', subtitle: session.cancelled ? 'This session was cancelled.' : windowText(session, now), actions: [exportBtn], body: dataTable({
+    card({ title: 'Roster and attendance', subtitle: session.cancelled ? 'This session was cancelled.' : windowText(session, now, st.settings), actions: [exportBtn], body: dataTable({
       id: `board-${session.id}`, caption: `Attendance for ${sessionTitle(st, session)}`, rows, pageSize: 12,
       search: { placeholder: 'Search name or student ID', fields: [r => r.s.studentNo, r => fullName(r.s)] },
       filters: [{ key: 'st', label: 'Statuses', options: ['PRESENT', 'LATE', 'NOT_CHECKED_IN', 'ABSENT', 'EXCUSED', 'PENDING_VERIFICATION', 'UPCOMING'].map(x => [x, label(x)]), test: (r, v) => r.status === v }],
@@ -51,11 +51,13 @@ export function attendanceBoard(ctx, session) {
       columns: [
         { key: 'no', label: 'Student ID', sort: r => r.s.studentNo, render: r => ctx.user.role === 'ADMINISTRATOR' ? h('a', { href: `#/students/${r.s.id}`, class: 'k-mono' }, r.s.studentNo) : h('span', { class: 'k-mono' }, r.s.studentNo) },
         { key: 'name', label: 'Name', primary: true, sort: r => fullName(r.s), render: r => fullName(r.s) },
+        { key: 'seat', label: 'Seat', sort: r => session.seats?.[r.s.id] || 'ZZZ', render: r => session.seats?.[r.s.id] || '—' },
         { key: 'in', label: 'Check-in', sort: r => r.record ? r.record.time : 0, render: r => r.record ? time(r.record.time) : '—' },
-        { key: 'method', label: 'Method', hideSm: true, render: r => r.record ? label(r.record.method) : '—' },
+        { key: 'method', label: 'Method', hideSm: true, render: r => r.record ? (r.record.method === 'MANUAL_ID' ? h('span', { class: 'k-badge info', title: r.record.manual?.reason }, 'MANUAL ID') : label(r.record.method)) : '—' },
         { key: 'conf', label: 'Confidence', align: 'right', hideSm: true, sort: r => r.record?.confidence ?? -1, render: r => r.record && r.record.confidence != null ? pct(r.record.confidence) : '—' },
         { key: 'status', label: 'Status', sort: r => r.status, render: r => h('span', { class: 'ec-status' }, statusBadge(r.status),
           r.record && r.record.override ? h('small', { class: 'ec-note' }, `Override by ${r.record.override.byName}: ${r.record.override.reason}`) : null,
+          r.record && r.record.manual ? h('small', { class: 'ec-note' }, `Admitted by ${r.record.manual.byName} after ID check: ${r.record.manual.reason}`) : null,
           r.s.status !== 'ACTIVE' ? h('small', { class: 'ec-note' }, `Student ${label(r.s.status).toLowerCase()}`) : null) }
       ],
       actions: canOverride ? r => [button('Override', () => overrideDialog(ctx, session, r.s, r.record), 'ghost', { size: 'xs', aria: `Override attendance for ${fullName(r.s)}` })] : null,
@@ -78,14 +80,14 @@ export function boardSessions(state, user) {
 export function attendancePage(ctx) {
   const now = Date.now(), st = ctx.state;
   const list = boardSessions(st, ctx.user).filter(s => s.start - 2 * 864e5 < now);   // started, or within the next two days
-  if (!list.length) return frag(pageHeader({ title: 'Live attendance' }), emptyState({ title: 'No sessions yet', text: 'Sessions you invigilate appear here from 30 minutes before they start.' }));
+  if (!list.length) return frag(pageHeader({ title: 'Live exam attendance' }), emptyState({ title: 'No sessions yet', text: 'Sessions you invigilate appear here from 30 minutes before they start.' }));
   if (!list.some(s => s.id === picked.board)) picked.board = (list.find(s => sessionStatus(s, now) === 'IN_PROGRESS') || list.find(s => sessionStatus(s, now) === 'SCHEDULED') || list[0]).id;
   const session = findSession(st, picked.board);
   const sel = h('select', { class: 'k-input', id: 'ec-board-session', onchange: e => { picked.board = Number(e.target.value); ctx.rerender(); } },
     list.map(s => h('option', { value: s.id, selected: s.id === session.id }, `${s.course} · ${s.hall} · ${dateTime(s.start)} (${label(sessionStatus(s, now)).toLowerCase()})`)));
   return frag(
-    pageHeader({ title: 'Live attendance', subtitle: `${sessionTitle(st, session)} · ${session.hall} · ${sessionWhen(session)}`,
-      actions: [linkButton('Session details', `#/sessions/${session.id}`, 'ghost'), ctx.user.role === 'INVIGILATOR' && sessionStatus(session, now) !== 'COMPLETED' ? button('Open check-in', () => { picked.checkin = session.id; ctx.go('/checkin'); }, 'primary') : null].filter(Boolean) }),
+    pageHeader({ title: 'Live exam attendance', subtitle: `${sessionTitle(st, session)} · ${session.hall} · ${sessionWhen(session)}`,
+      actions: [linkButton('Session details', `#/exams/${session.id}`, 'ghost'), ctx.user.role === 'INVIGILATOR' && sessionStatus(session, now) !== 'COMPLETED' ? button('Open check-in', () => { picked.checkin = session.id; ctx.go('/checkin'); }, 'primary') : null].filter(Boolean) }),
     h('div', { class: 'ec-picker' }, fieldBox('Exam session', sel)),
     attendanceBoard(ctx, session)
   );

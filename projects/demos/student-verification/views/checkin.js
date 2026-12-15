@@ -1,12 +1,13 @@
-// Invigilator check-in station: pick session and student, run the verification pipeline step by step, see the decision.
+// Invigilator check-in station: pick session and student, run the verification pipeline step by step, see the decision
+// (with the seat), and admit a student after a manual ID check when the face check fails.
 import { h, clear } from '../../kit/dom.js';
-import { toast } from '../../kit/ui.js';
+import { toast, formDialog } from '../../kit/ui.js';
 import { pageHeader, card, button, emptyState, linkButton, badge } from '../../kit/shell.js';
 import { time, label } from '../../kit/format.js';
-import { SCENARIOS, CHECKIN_STEPS, simulateFace, evaluateCheckIn, recordCheckIn, sessionStatus, findSession, findStudent, fullName, windowText, sessionStats } from '../rules.js';
+import { SCENARIOS, CHECKIN_STEPS, simulateFace, evaluateCheckIn, recordCheckIn, sessionStatus, findSession, findStudent, fullName, windowText, sessionStats, faceFailedFor, manualAdmit, RULES } from '../rules.js';
 import { startCamera, stopCamera, measureVideo, cameraError, cameraSupported } from '../camera.js';
 import { sampleFace, stage as makeStage, placeholder, cameraVideo } from './face.js';
-import { frag, simBadge, sessionTitle, fieldBox, picked, statusBadge } from './common.js';
+import { frag, commit, asForm, simBadge, sessionTitle, fieldBox, picked, statusBadge } from './common.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ci = { studentId: null, scenario: 'GENUINE', last: null, running: false };
@@ -30,7 +31,8 @@ const stepState = st => st.ok === true ? 'ok' : st.ok === false ? 'bad' : 'skip'
 function banner(last, state) {
   const s = findStudent(state, last.studentId);
   if (last.result.ok) return h('div', { class: `ec-banner ok ${last.result.status === 'LATE' ? 'late' : ''}`, role: 'status' },
-    h('span', { class: 'ec-banner-big' }, last.result.status), h('span', null, `${fullName(s)} checked in at ${time(last.at)} (confidence ${last.result.confidence.toFixed(4)}).`));
+    h('span', { class: 'ec-banner-big' }, last.result.status), h('span', null, `${fullName(s)} checked in at ${time(last.at)}${last.manual ? ' after a manual ID check' : ` (confidence ${last.result.confidence.toFixed(4)})`}.`),
+    h('span', { class: 'ec-seat' }, last.result.seat ? ['Seat ', h('b', null, last.result.seat)] : 'No seat allocated: free seating'));
   return h('div', { class: 'ec-banner bad', role: 'status' }, h('span', { class: 'ec-banner-big' }, 'REFUSED'), h('span', null, `${fullName(s)}: ${last.result.reason} No attendance record was created.`));
 }
 
@@ -131,6 +133,20 @@ export function checkinPage(ctx) {
     }
   }
 
+  async function admitDialog(student) {
+    let ok = false;
+    await formDialog({ title: `Admit after ID check · ${fullName(student)}`, submitLabel: 'Admit student',
+      intro: h('div', null, h('p', { class: 'k-muted' }, 'Use this when the face check fails but the student shows a valid physical ID card. Eligibility and the check-in window still apply. The admission is marked MANUAL on the board and kept in the audit log.')),
+      fields: [
+        { name: 'idChecked', label: `I compared ${student.first}'s ID card photo and number (${student.studentNo}) with the person in front of me`, type: 'checkbox', value: false },
+        { name: 'reason', label: 'What you checked', type: 'textarea', required: true, maxlength: RULES.reasonMax, rows: 2, placeholder: 'e.g. Student card checked, photo matches; face check failed in poor light' }
+      ],
+      onSubmit: v => { const r = commit(ctx.store, x => manualAdmit(x, { sessionId: session.id, studentId: student.id, reason: v.reason, idChecked: v.idChecked, user: ctx.user, now: Date.now() })); if (r.ok) { ok = true; ci.last = { result: { ok: true, status: r.record.status, seat: session.seats?.[student.id] || null, steps: [] }, manual: true, studentId: student.id, sessionId: session.id, at: r.record.time }; ci.studentId = null; } return asForm(r); } });
+    if (ok) toast(`${fullName(student)} admitted after a manual ID check.`);
+  }
+  const failedFace = selected && faceFailedFor(st, session.id, selected.id) && !recOf(selected.id);
+  if (failedFace) bannerBox.append(h('div', { class: 'ec-manual' }, h('p', null, 'The face check failed. If the student has a valid ID card, you can admit them manually.'), button('Admit after ID check', () => admitDialog(selected), 'ghost', { size: 'sm' })));
+
   // ----- Recent activity for this session -----
   const stats = sessionStats(st, session, now);
   const recent = st.records.filter(r => r.sessionId === session.id).sort((a, b) => b.time - a.time).slice(0, 6);
@@ -140,16 +156,16 @@ export function checkinPage(ctx) {
     h('div', { class: 'k-grid side ec-ci' },
       card({ title: 'Verification', subtitle: selected ? `${fullName(selected)} · ${selected.studentNo}` : 'No student selected', body: h('div', { class: 'ec-verify' }, stageEl, bannerBox, steps) }),
       card({ title: 'Candidate', body: h('div', { class: 'k-form' },
-        fieldBox('Exam session', sessionSel, windowText(session, now)),
+        fieldBox('Exam session', sessionSel, windowText(session, now, st.settings)),
         scanForm,
         fieldBox('Student on roster', studentSel, `${stats.checkedIn} of ${stats.roster} checked in.`),
         fieldBox('Simulation scenario', scenarioSel, 'Demo control: choose what the simulated face, liveness and location steps return.'),
         h('div', { class: 'ec-row' }, btnSample, btnCam),
         !cameraSupported() ? h('p', { class: 'k-hint' }, 'This browser has no camera support; use the sample face.') : h('p', { class: 'k-hint' }, 'The camera starts only when you press "Verify with camera" and stops as soon as the frame is measured.')) })),
-    card({ title: 'Latest at this session', actions: [linkButton('Attendance board', `#/sessions/${session.id}`, 'ghost', 'sm')], body: recent.length || refused.length
+    card({ title: 'Latest at this session', actions: [linkButton('Attendance board', '#/attendance', 'ghost', 'sm')], body: recent.length || refused.length
       ? h('ul', { class: 'ec-feed' },
-        recent.map(r => { const s = findStudent(st, r.studentId); return h('li', null, h('span', { class: 'ec-feed-when' }, time(r.time)), h('span', null, h('b', null, fullName(s)), ' ', statusBadge(r.status), r.override ? ' (override)' : '')); }),
+        recent.map(r => { const s = findStudent(st, r.studentId); return h('li', null, h('span', { class: 'ec-feed-when' }, time(r.time)), h('span', null, h('b', null, fullName(s)), ' ', statusBadge(r.status), r.method === 'MANUAL_ID' ? [' ', h('span', { class: 'k-badge info' }, 'MANUAL')] : '', r.override ? ' (override)' : '', session.seats?.[r.studentId] ? ` · seat ${session.seats[r.studentId]}` : '')); }),
         refused.map(a => { const s = findStudent(st, a.studentId); return h('li', null, h('span', { class: 'ec-feed-when' }, time(a.time)), h('span', null, h('b', null, fullName(s)), ' ', badge('Refused', 'bad'), ` ${a.reason}`)); }))
-      : h('p', { class: 'k-muted' }, `No one has checked in yet. ${windowText(session, now)}`) })
+      : h('p', { class: 'k-muted' }, `No one has checked in yet. ${windowText(session, now, st.settings)}`) })
   );
 }

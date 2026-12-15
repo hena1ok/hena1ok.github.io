@@ -6,14 +6,14 @@ import { dateTime, relative, label } from '../../kit/format.js';
 import { ROLE_LABEL } from '../rules.js';
 import { frag } from './common.js';
 
-const TONE = { ATTENDANCE_OVERRIDE: 'warn', STUDENT_SUSPENDED: 'bad', SESSION_CANCELLED: 'bad', TEMPLATE_DELETED: 'bad', STUDENT_REACTIVATED: 'ok', TEMPLATE_ENROLLED: 'ok', TEMPLATE_REENROLLED: 'ok', SESSION_CREATED: 'info', STUDENT_REGISTERED: 'info' };
+const TONE = { REGISTER_CHANGED_AFTER_LOCK: 'warn', REGISTER_TAKEN_BY_OFFICE: 'warn', MANUAL_ID_ADMIT: 'warn', WAIVER_GRANTED: 'warn', WAIVER_REVOKED: 'info', EXCUSE_APPROVED: 'ok', EXCUSE_REJECTED: 'bad', EXCUSE_MORE_INFO: 'info', MEETING_CANCELLED: 'bad', INCIDENT_LOGGED: 'warn', SETTINGS_UPDATED: 'info', SEATS_ALLOCATED: 'info', ATTENDANCE_OVERRIDE: 'warn', STUDENT_SUSPENDED: 'bad', SESSION_CANCELLED: 'bad', TEMPLATE_DELETED: 'bad', STUDENT_REACTIVATED: 'ok', TEMPLATE_ENROLLED: 'ok', TEMPLATE_REENROLLED: 'ok', SESSION_CREATED: 'info', STUDENT_REGISTERED: 'info' };
 
 export function auditPage(ctx) {
   const st = ctx.state;
   const actions = [...new Set(st.audit.map(a => a.action))].sort();
   const actors = [...new Set(st.audit.map(a => a.actorName))].sort();
   return frag(
-    pageHeader({ title: 'Audit log', subtitle: 'Every attendance override and administrative change, with who made it and when. Entries cannot be edited.' }),
+    pageHeader({ title: 'Audit log', subtitle: 'Register changes after lock, excuse decisions, waivers, overrides, manual ID admissions and settings changes, with who made them and when. Entries cannot be edited.' }),
     card({ body: dataTable({
       id: 'audit', caption: 'Audit log', rows: st.audit, pageSize: 15,
       search: { placeholder: 'Search target or detail', fields: ['target', 'detail', 'actorName'] },

@@ -242,3 +242,6 @@ th[aria-sort=ascending] .k-sort-ico,th[aria-sort=descending] .k-sort-ico{opacity
 .d-hub-card .d-stack{font:500 12px/1.5 var(--mono);color:var(--dim)}
 .d-hub-card .d-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
 .d-foot-note{margin-top:18px;font-size:13px;color:var(--dim)}
+
+/* The portfolio stylesheet pads every <section>; app sections inside a demo must not inherit that. Zero specificity so kit classes still win. */
+:where(#app) section{padding:0;border-top:0}
