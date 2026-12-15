@@ -125,6 +125,7 @@ export function openAbout() {
     body: h('div', { class: 'k-about' },
       h('p', null, c.origin),
       c.repo ? h('p', null, 'Original source: ', h('a', { href: c.repo, target: '_blank', rel: 'noopener' }, c.repo.replace('https://', '') + ' ↗')) : h('p', null, 'The original source is in a private repository.'),
+      c.live ? h('p', null, 'Full-stack version, live on sample data: ', h('a', { href: c.live, target: '_blank', rel: 'noopener' }, c.live.replace('https://', '').replace(/\/$/, '') + ' ↗')) : null,
       c.stack ? h('p', null, h('b', null, 'Original stack: '), c.stack) : null,
       h('p', { class: 'k-about-note' }, 'This page is a redesigned and extended front-end build. It runs on fictional sample data in your browser; nothing you enter leaves it. It has not been deployed for real users.'),
       c.summary ? h('p', null, c.summary) : null,
