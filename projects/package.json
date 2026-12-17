@@ -1,0 +1,9 @@
+{
+  "name": "browser-builds",
+  "private": true,
+  "type": "module",
+  "description": "Lets Node import the app modules (rules.js, kit/format.js) for tests. Not needed in the browser.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
