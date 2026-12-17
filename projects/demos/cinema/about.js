@@ -1,6 +1,7 @@
 // Provenance for the "About this build" panel. This is the only place the UI explains what differs from the original.
 export const about = {
   product: 'Millennium Cinema',
+  live: 'https://cinema-demo-vmbx.onrender.com/', // the Laravel rewrite (Laravel 13, MySQL on TiDB), on fictional sample data
   origin: 'Millennium Cinema started as a HiLCoE university project: a cinema booking website written in PHP with a MySQL database. The name, the moviegoer and admin areas, standard and VIP seats and the login and sign-up forms come from that project.',
   repo: 'https://github.com/hena1ok/Cinema-Booking-System',
   stack: 'PHP (server-rendered pages, sessions), MySQL via mysqli, plain HTML, CSS and JavaScript.',
