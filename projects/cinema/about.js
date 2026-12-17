@@ -3,7 +3,6 @@ export const about = {
   product: 'Millennium Cinema',
   live: 'https://millennium-cinema.onrender.com/', // the Laravel rewrite: sign up for a free 7-day trial of your own cinema
   origin: 'Millennium Cinema started as a HiLCoE university project: a cinema booking website written in PHP with a MySQL database. The name, the moviegoer and admin areas, standard and VIP seats and the login and sign-up forms come from that project.',
-  repo: 'https://github.com/hena1ok/Cinema-Booking-System',
   stack: 'PHP (server-rendered pages, sessions), MySQL via mysqli, plain HTML, CSS and JavaScript.',
   summary: 'This build turns it into a complete ticketing front end: browsing without an account, a per-showtime seat map, a booking flow with a printable ticket, booking history with cancellation, and an admin area whose figures are computed from the bookings.',
   simulated: [
