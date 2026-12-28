@@ -18,7 +18,8 @@
       const start = () => load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')
         .then(() => load(base + 'scene.js'))
         .catch(() => root.classList.add('no3d'));
-      if (document.readyState === 'complete') start(); else addEventListener('load', start);
+      // after the first paint, without waiting for pictures further down the page
+      requestAnimationFrame(() => setTimeout(start, 0));
     }
   }
 
