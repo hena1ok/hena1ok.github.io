@@ -384,3 +384,4 @@ footer .wrap{align-items:center}
   .seg button,.controls .btn,.brain .foot .btn,.demo-page .d-hub-card .k-btn.sm,.demo-page .hero .k-btn.sm{min-height:44px}
 }
 .d-hub-card .shot{margin:-20px -20px 4px;border-radius:13px 13px 0 0;overflow:hidden}
+.certs .card h3{flex:1}
