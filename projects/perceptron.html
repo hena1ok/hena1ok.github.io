@@ -24,32 +24,36 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="../styles.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://henokyizelkal.com/projects/perceptron.html#app","name":"Self-Learning Maze Agent","description":"Try it live: a neural network learns to play a maze in your browser. Switch between one, two and three layers, watch it train, or play the maze yourself.","url":"https://henokyizelkal.com/projects/perceptron.html","applicationCategory":"EducationalApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://henokyizelkal.com/preview.png","datePublished":"2026-12-13","author":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"},"creator":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://henokyizelkal.com/"},{"@type":"ListItem","position":2,"name":"Self-Learning Maze Agent","item":"https://henokyizelkal.com/projects/perceptron.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://henokyizelkal.com/projects/perceptron.html#app","name":"Self-Learning Maze Agent","description":"Try it live: a neural network learns to play a maze in your browser. Switch between one, two and three layers, watch it train, or play the maze yourself.","url":"https://henokyizelkal.com/projects/perceptron.html","applicationCategory":"EducationalApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://henokyizelkal.com/preview.png","datePublished":"2026-12-13T12:00:00+03:00","author":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"},"creator":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://henokyizelkal.com/"},{"@type":"ListItem","position":2,"name":"Self-Learning Maze Agent","item":"https://henokyizelkal.com/projects/perceptron.html"}]}]}</script>
 </head>
 <body class="sub" data-view="forest">
+
+<a class="skip" href="#main">Skip to content</a>
 
 <canvas id="scene" aria-hidden="true"></canvas>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="../index.html">Henok Yizelkal</a>
+    <a class="brand" href="../">Henok Yizelkal</a>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
     <nav id="menu" aria-label="Main">
-      <a href="../index.html#approach">Approach</a>
-      <a href="../index.html#work" aria-current="page">Work</a>
-      <a href="../index.html#stack">Stack</a>
+      <a href="../#work">Work</a>
+      <a href="./" aria-current="page">Products</a>
+      <a href="../#stack">Skills</a>
       <a href="../about.html">About</a>
-      <a class="pill" href="../index.html#contact">Contact</a>
+      <a href="../Henok-Yizelkal-CV.pdf" download>Download CV</a>
+      <a class="pill" href="../#contact">Contact</a>
     </nav>
   </div>
 </header>
 
-<main class="study">
+<main id="main" class="study">
   <section class="hero short">
     <div class="wrap">
-      <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
+      <p class="crumb"><a href="../#work">← Selected work</a></p>
       <p class="eyebrow">Interactive · Personal project</p>
       <h1>Self-Learning Maze Agent</h1>
       <p class="lede" style="margin-top:18px">A small neural network steers the blue agent. It learns from reward alone: collect the lights, stay clear of the red chasers. Watch it train, change how many layers it has, or play the maze yourself.</p>
@@ -170,7 +174,7 @@
   <section>
     <div class="wrap pager">
       <a class="btn" href="qms.html">← Queue Management</a>
-      <a class="btn primary" href="../index.html#contact">Contact me →</a>
+      <a class="btn primary" href="../#contact">Contact me →</a>
     </div>
   </section>
 </main>
@@ -187,8 +191,6 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="../scene.js"></script>
 <script src="../script.js"></script>
 <script src="../agent.js"></script>
 <script data-goatcounter="https://hena.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

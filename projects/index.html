@@ -24,31 +24,35 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="kit/kit.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://henokyizelkal.com/projects/#page","url":"https://henokyizelkal.com/projects/","name":"Live Product Demos — Henok Yizelkal","description":"Five product front ends you can click through in your browser: online banking, exam check-in, food ordering, a library manager and cinema ticketing.","author":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://henokyizelkal.com/projects/bank/","name":"OBMS Online Banking Demo"},{"@type":"ListItem","position":2,"url":"https://henokyizelkal.com/projects/cinema/","name":"Millennium Cinema Booking Demo"},{"@type":"ListItem","position":3,"url":"https://henokyizelkal.com/projects/food-delivery/","name":"FBDS Food Ordering Demo"},{"@type":"ListItem","position":4,"url":"https://henokyizelkal.com/projects/library/","name":"Shelf Library Manager Demo"},{"@type":"ListItem","position":5,"url":"https://henokyizelkal.com/projects/student-verification/","name":"ExamCheck Attendance Demo"}]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://henokyizelkal.com/"},{"@type":"ListItem","position":2,"name":"Live Product Demos","item":"https://henokyizelkal.com/projects/"}]}]}</script>
 </head>
 <body class="sub demo-page">
 
+<a class="skip" href="#main">Skip to content</a>
+
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="../index.html">Henok Yizelkal</a>
+    <a class="brand" href="../">Henok Yizelkal</a>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
     <nav id="menu" aria-label="Main">
-      <a href="../index.html#approach">Approach</a>
-      <a href="../index.html#work" aria-current="page">Work</a>
-      <a href="../index.html#stack">Stack</a>
+      <a href="../#work">Work</a>
+      <a href="./" aria-current="page">Products</a>
+      <a href="../#stack">Skills</a>
       <a href="../about.html">About</a>
-      <a class="pill" href="../index.html#contact">Contact</a>
+      <a href="../Henok-Yizelkal-CV.pdf" download>Download CV</a>
+      <a class="pill" href="../#contact">Contact</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="hero short">
     <div class="wrap">
-      <p class="d-crumb"><a href="../index.html#university">← Portfolio</a></p>
+      <p class="d-crumb"><a href="../#university">← Portfolio</a></p>
       <p class="d-kicker">Products</p>
       <h1>Products</h1>
       <p class="lede">Five products redesigned as front-end builds you can click through: online banking, exam check-in, food ordering, a library manager and cinema ticketing. Each one has sign-in for every role, dashboards and complete flows, and runs on sample data in your browser. Each started as a project I built at HiLCoE; the “About this build” panel in every one explains what changed from the original.</p>
@@ -59,30 +63,35 @@
     <div class="wrap">
       <div class="d-hub">
         <article class="d-hub-card" style="--c:#38BDF8">
+          <a class="shot" href="bank/" tabindex="-1" aria-hidden="true"><img src="../images/bank.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
           <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">OB</span><span class="k-logo-text"><b>OBMS Online Banking</b></span></div>
           <p>Customer, teller and admin workspaces: accounts, transfers, statements, loans, ATMs and branches.</p>
           <p class="d-stack">Original stack: Spring Boot · Spring Security · Thymeleaf · MySQL</p>
           <div class="d-links"><a class="k-btn primary sm" href="bank/">Try it in the browser</a><a class="k-btn ghost sm" href="https://online-banking-u9px.onrender.com/" target="_blank" rel="noopener">Free 7-day trial ↗</a></div>
         </article>
         <article class="d-hub-card" style="--c:#A78BFA">
+          <a class="shot" href="student-verification/" tabindex="-1" aria-hidden="true"><img src="../images/student-verification.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
           <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">EC</span><span class="k-logo-text"><b>ExamCheck Verification &amp; Attendance</b></span></div>
           <p>Class registers, absence excuses, minimum-attendance eligibility and an early-warning watchlist, plus exam check-in with liveness and face match (simulated in the browser), seat plans and incident logs.</p>
           <p class="d-stack">Original stack: Spring Boot · React · PostgreSQL · Python Flask</p>
           <div class="d-links"><a class="k-btn primary sm" href="student-verification/">Try it in the browser</a><a class="k-btn ghost sm" href="https://examcheck-demo.onrender.com/" target="_blank" rel="noopener">Live full-stack app ↗</a></div>
         </article>
         <article class="d-hub-card" style="--c:#F59E0B">
+          <a class="shot" href="food-delivery/" tabindex="-1" aria-hidden="true"><img src="../images/food-delivery.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
           <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">FB</span><span class="k-logo-text"><b>FBDS Food Ordering</b></span></div>
           <p>Menu and cart, checkout to receipt, order tracking, and admin screens for orders, restaurants, menu items and delivery staff.</p>
           <p class="d-stack">Original stack: C# · Windows Forms · Entity Framework</p>
           <div class="d-links"><a class="k-btn primary sm" href="food-delivery/">Try it in the browser</a><a class="k-btn ghost sm" href="https://github.com/hena1ok/FBDS" target="_blank" rel="noopener">Original code ↗</a></div>
         </article>
         <article class="d-hub-card" style="--c:#34D399">
+          <a class="shot" href="library/" tabindex="-1" aria-hidden="true"><img src="../images/library.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
           <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">SL</span><span class="k-logo-text"><b>Shelf Library Manager</b></span></div>
           <p>Catalogue with hand-written search and sorting, borrowing, holds and returns, and staff screens for books, members and loans.</p>
           <p class="d-stack">Original stack: C# · Windows Forms · Entity Framework</p>
           <div class="d-links"><a class="k-btn primary sm" href="library/">Try it in the browser</a><a class="k-btn ghost sm" href="https://github.com/hena1ok/LibraryManagementSystem" target="_blank" rel="noopener">Original code ↗</a></div>
         </article>
         <article class="d-hub-card" style="--c:#FB7185">
+          <a class="shot" href="cinema/" tabindex="-1" aria-hidden="true"><img src="../images/cinema.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
           <div class="k-logo"><span class="k-logo-mark" aria-hidden="true">MC</span><span class="k-logo-text"><b>Millennium Cinema</b></span></div>
           <p>Now showing, seat selection per showtime, tickets and booking history, and an admin area for movies, schedules and halls.</p>
           <p class="d-stack">Original stack: PHP · MySQL</p>

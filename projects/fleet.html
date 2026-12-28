@@ -24,32 +24,36 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="../styles.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://henokyizelkal.com/projects/fleet.html#article","headline":"Real-Time Fleet Management Platform","description":"Case study: a real-time, multi-tenant fleet management platform taking GPS telemetry from Teltonika devices through Traccar to a live dashboard.","url":"https://henokyizelkal.com/projects/fleet.html","mainEntityOfPage":"https://henokyizelkal.com/projects/fleet.html","image":"https://henokyizelkal.com/preview.png","datePublished":"2026-12-12","dateModified":"2026-12-21","inLanguage":"en","author":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"},"publisher":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://henokyizelkal.com/"},{"@type":"ListItem","position":2,"name":"Real-Time Fleet Management Platform","item":"https://henokyizelkal.com/projects/fleet.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://henokyizelkal.com/projects/fleet.html#article","headline":"Real-Time Fleet Management Platform","description":"Case study: a real-time, multi-tenant fleet management platform taking GPS telemetry from Teltonika devices through Traccar to a live dashboard.","url":"https://henokyizelkal.com/projects/fleet.html","mainEntityOfPage":"https://henokyizelkal.com/projects/fleet.html","image":"https://henokyizelkal.com/preview.png","datePublished":"2026-12-12T12:00:00+03:00","dateModified":"2026-12-26T12:00:00+03:00","inLanguage":"en","author":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"},"publisher":{"@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://henokyizelkal.com/"},{"@type":"ListItem","position":2,"name":"Real-Time Fleet Management Platform","item":"https://henokyizelkal.com/projects/fleet.html"}]}]}</script>
 </head>
 <body class="sub" data-view="streets">
+
+<a class="skip" href="#main">Skip to content</a>
 
 <canvas id="scene" aria-hidden="true"></canvas>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="../index.html">Henok Yizelkal</a>
+    <a class="brand" href="../">Henok Yizelkal</a>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
     <nav id="menu" aria-label="Main">
-      <a href="../index.html#approach">Approach</a>
-      <a href="../index.html#work" aria-current="page">Work</a>
-      <a href="../index.html#stack">Stack</a>
+      <a href="../#work" aria-current="page">Work</a>
+      <a href="./">Products</a>
+      <a href="../#stack">Skills</a>
       <a href="../about.html">About</a>
-      <a class="pill" href="../index.html#contact">Contact</a>
+      <a href="../Henok-Yizelkal-CV.pdf" download>Download CV</a>
+      <a class="pill" href="../#contact">Contact</a>
     </nav>
   </div>
 </header>
 
-<main class="study">
+<main id="main" class="study">
   <section class="hero">
     <div class="wrap">
-      <p class="crumb"><a href="../index.html#work">← Selected work</a></p>
+      <p class="crumb"><a href="../#work">← Selected work</a></p>
       <p class="eyebrow">Case study 01</p>
       <h1>Real-Time Fleet Management Platform</h1>
       <p class="lede" style="margin-top:24px">One installation serves several enterprise fleets. It turns raw GPS and fuel-sensor data from vehicle trackers into something an operator can act on: where every vehicle is, what each trip cost, and when fuel left the tank.</p>
@@ -146,7 +150,7 @@
 
   <section>
     <div class="wrap pager">
-      <a class="btn" href="../index.html#work">← All work</a>
+      <a class="btn" href="../#work">← All work</a>
       <a class="btn primary" href="ccaas.html">Next: Contact Center →</a>
     </div>
   </section>
@@ -164,8 +168,6 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="../scene.js"></script>
 <script src="../script.js"></script>
 <script data-goatcounter="https://hena.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

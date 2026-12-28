@@ -24,62 +24,50 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://henokyizelkal.com/#website","name":"Henok Yizelkal","url":"https://henokyizelkal.com/","inLanguage":"en","author":{"@id":"https://henokyizelkal.com/#person"}},{"@type":"Person","@id":"https://henokyizelkal.com/#person","name":"Henok Yizelkal","url":"https://henokyizelkal.com/","jobTitle":"Full-Stack Software Engineer","description":"Full-stack software engineer building real-time, multi-tenant web platforms and offline-first business software.","address":{"@type":"PostalAddress","addressLocality":"Addis Ababa","addressCountry":"ET"},"alumniOf":{"@type":"CollegeOrUniversity","name":"HiLCoE School of Computer Science and Technology"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"degree","name":"BSc in Software Engineering (with Distinction)"},"knowsAbout":["TypeScript","React","Next.js","React Native","NestJS","Node.js","PostgreSQL","Java","Spring Boot","C#",".NET","Python","Docker","Kubernetes","Real-time systems","Multi-tenant SaaS"],"sameAs":["https://www.linkedin.com/in/henok-yizelkal","https://github.com/hena1ok","https://himalayas.app/@henokyizelkal"]}]}</script>
 </head>
 <body class="home">
 
+<a class="skip" href="#main">Skip to content</a>
+
 <canvas id="scene" aria-hidden="true"></canvas>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top">Henok Yizelkal</a>
+    <a class="brand" href="./">Henok Yizelkal</a>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
     <nav id="menu" aria-label="Main">
-      <a href="#approach">Approach</a>
       <a href="#work">Work</a>
-      <a href="#stack">Stack</a>
+      <a href="projects/">Products</a>
+      <a href="#stack">Skills</a>
       <a href="about.html">About</a>
+      <a href="Henok-Yizelkal-CV.pdf" download>Download CV</a>
       <a class="pill" href="#contact">Contact</a>
     </nav>
   </div>
 </header>
 
-<main class="journey">
+<main id="main" class="journey">
 
   <section class="chapter first" id="top">
     <div class="wrap">
       <div class="rise">
-        <p class="badge"><i></i>Open to Full-Time &amp; Contract Roles · Addis Ababa / Remote Worldwide</p>
+        <p class="badge"><i></i>Open to full-time and contract roles · Addis Ababa or remote</p>
         <h1>Henok Yizelkal <span class="role">Full-Stack Software Engineer</span></h1>
-        <p class="lede" style="margin-top:24px">I design, build and run production systems end to end: live GPS fleet platforms, multi-tenant SaaS, and software that keeps working when the connection drops.</p>
+        <p class="lede">I design, build and run production systems end to end: live GPS fleet platforms, multi-tenant SaaS, and software that keeps working when the connection drops.</p>
         <div class="actions">
-          <a class="btn primary" href="#work">Explore Case Studies <span class="ar">→</span></a>
-          <a class="btn" href="#contact">Contact Me</a>
+          <a class="btn primary" href="#work">See my work</a>
+          <a class="btn" href="Henok-Yizelkal-CV.pdf" download data-cv>Download CV</a>
+          <a class="btn" href="#contact">Contact me</a>
         </div>
         <dl class="facts">
           <div><dt>160+ hotels · 25 routes</dt><dd>served by an event-transport platform I built for international conferences</dd></div>
           <div><dt>3 mobile apps</dt><dd>shipped for drivers, managers and delegates through signed release pipelines</dd></div>
           <div><dt>4 → 1</dt><dd>conflicting fuel calculations replaced by a single fuel ledger</dd></div>
         </dl>
-        <p class="cue"><span></span>Scroll to walk to the edge</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter" id="approach">
-    <div class="wrap">
-      <div class="glass panel">
-        <p class="place">01 · On the path</p>
-        <h2>How I work</h2>
-        <ol class="ways">
-          <li><h3>One engineer, schema to release</h3><p>On the fleet platform I owned the database design, the NestJS services, the web dashboard, the mobile apps and the k3s deployment.</p></li>
-          <li><h3>Guarantees live in the database</h3><p>Tenant isolation is enforced by PostgreSQL Row-Level Security, so one missed filter in application code cannot leak another customer's data.</p></li>
-          <li><h3>One source of truth</h3><p>When four fuel calculations disagreed, I replaced them with a single ledger instead of adding a fifth.</p></li>
-          <li><h3>Tested by someone else</h3><p>I write unit and browser tests and ship alongside a QA team, so a release doesn't rest on my own checking.</p></li>
-        </ol>
-        <a class="link" href="about.html">More about my background →</a>
       </div>
     </div>
   </section>
@@ -88,7 +76,6 @@
     <div class="wrap">
       <div class="head">
         <div>
-          <p class="place">02 · At the cliff edge</p>
           <h2>Selected work</h2>
           <p class="lede sm">Three production systems I designed and built, summarised without client-confidential detail.</p>
         </div>
@@ -100,69 +87,101 @@
           <h3>Real-Time Fleet Management Platform</h3>
           <p>Multi-tenant SaaS for enterprise fleets: live GPS tracking, trips, fuel control from CAN-bus sensors, maintenance and driver scoring.</p>
           <ul class="tags"><li>Traccar</li><li>NestJS</li><li>PostgreSQL</li></ul>
-          <span class="go">Read case study <span class="ar">→</span></span>
+          <span class="go">Read case study</span>
         </a>
         <a class="card" href="projects/ccaas.html">
           <span class="num">02 · Voice and analytics</span>
           <h3>Multi-Tenant Contact Center (CCaaS)</h3>
           <p>SIP and WebRTC calling behind a multi-tenant control plane, with every call event streamed into analytics and recordings kept in object storage.</p>
           <ul class="tags"><li>Kamailio</li><li>Kafka</li><li>ClickHouse</li></ul>
-          <span class="go">Read case study <span class="ar">→</span></span>
+          <span class="go">Read case study</span>
         </a>
         <a class="card" href="projects/qms.html">
           <span class="num">03 · Offline-first</span>
           <h3>Offline-First Queue Management System</h3>
           <p>Branch queueing that keeps serving customers without a connection, syncs without conflicts when it returns, and keeps a hash-chained audit trail.</p>
           <ul class="tags"><li>.NET 8</li><li>React</li><li>SQLite</li></ul>
-          <span class="go">Read case study <span class="ar">→</span></span>
+          <span class="go">Read case study</span>
         </a>
       </div>
-      <div class="split demo-strip">
+    </div>
+  </section>
+
+  <section class="chapter" id="university">
+    <div class="wrap">
+      <div class="head">
         <div>
-          <h3>Try it: a self-learning maze agent</h3>
-          <p>A small neural network learns to play a maze in your browser. Watch it train with one, two or three layers, or take the controls and play it yourself.</p>
-        </div>
-        <a class="btn" href="projects/perceptron.html">Watch it run <span class="ar">→</span></a>
-      </div>
-      <div class="head uni-head" id="university">
-        <div>
-          <h3>Products</h3>
+          <h2>Products</h2>
           <p class="lede sm">Five products redesigned as front-end builds you can click through, with sign-in for every role, dashboards and complete flows, running on sample data in your browser. Each started as a project at HiLCoE.</p>
         </div>
         <p><a class="link" href="projects/">All products</a></p>
       </div>
       <div class="cards uni">
         <div class="card">
+          <a class="shot" href="projects/bank/" tabindex="-1" aria-hidden="true"><img src="images/bank.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
+          <div class="cbody">
           <span class="num">Originally Spring Boot · MySQL</span>
           <h3>OBMS Online Banking</h3>
           <p>Customer, teller and admin workspaces: transfers, statements, loans and approvals.</p>
-          <div class="uni-links"><a class="go" href="projects/bank/">Try it in the browser <span class="ar">→</span></a><a class="link" href="https://online-banking-u9px.onrender.com/" target="_blank" rel="noopener">Free 7-day trial ↗</a></div>
+          <div class="uni-links"><a class="go" href="projects/bank/">Try it in the browser</a><a class="link" href="https://online-banking-u9px.onrender.com/" target="_blank" rel="noopener">Free 7-day trial ↗</a></div>
+          </div>
         </div>
         <div class="card">
+          <a class="shot" href="projects/student-verification/" tabindex="-1" aria-hidden="true"><img src="images/student-verification.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
+          <div class="cbody">
           <span class="num">Originally Spring Boot · React · Flask</span>
           <h3>ExamCheck Verification</h3>
           <p>Class registers, excuses and early warning, plus exam check-in with face match (simulated in the browser) and seat plans.</p>
-          <div class="uni-links"><a class="go" href="projects/student-verification/">Try it in the browser <span class="ar">→</span></a><a class="link" href="https://examcheck-demo.onrender.com/" target="_blank" rel="noopener">Live full-stack app ↗</a></div>
+          <div class="uni-links"><a class="go" href="projects/student-verification/">Try it in the browser</a><a class="link" href="https://examcheck-demo.onrender.com/" target="_blank" rel="noopener">Live full-stack app ↗</a></div>
+          </div>
         </div>
         <div class="card">
+          <a class="shot" href="projects/food-delivery/" tabindex="-1" aria-hidden="true"><img src="images/food-delivery.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
+          <div class="cbody">
           <span class="num">Originally C# · Windows Forms</span>
           <h3>FBDS Food Ordering</h3>
           <p>Menu and cart, checkout to receipt, order tracking, and restaurant and delivery admin.</p>
-          <div class="uni-links"><a class="go" href="projects/food-delivery/">Try it in the browser <span class="ar">→</span></a><a class="link" href="https://github.com/hena1ok/FBDS" target="_blank" rel="noopener">Original code ↗</a></div>
+          <div class="uni-links"><a class="go" href="projects/food-delivery/">Try it in the browser</a><a class="link" href="https://github.com/hena1ok/FBDS" target="_blank" rel="noopener">Original code ↗</a></div>
+          </div>
         </div>
         <div class="card">
+          <a class="shot" href="projects/library/" tabindex="-1" aria-hidden="true"><img src="images/library.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
+          <div class="cbody">
           <span class="num">Originally C# · Entity Framework</span>
           <h3>Shelf Library Manager</h3>
           <p>Catalogue with hand-written search and sorting, borrowing, holds and returns.</p>
-          <div class="uni-links"><a class="go" href="projects/library/">Try it in the browser <span class="ar">→</span></a><a class="link" href="https://github.com/hena1ok/LibraryManagementSystem" target="_blank" rel="noopener">Original code ↗</a></div>
+          <div class="uni-links"><a class="go" href="projects/library/">Try it in the browser</a><a class="link" href="https://github.com/hena1ok/LibraryManagementSystem" target="_blank" rel="noopener">Original code ↗</a></div>
+          </div>
         </div>
         <div class="card">
+          <a class="shot" href="projects/cinema/" tabindex="-1" aria-hidden="true"><img src="images/cinema.webp" alt="" width="960" height="600" loading="lazy" decoding="async"></a>
+          <div class="cbody">
           <span class="num">Originally PHP · MySQL</span>
           <h3>Millennium Cinema</h3>
           <p>Seat selection per showtime, tickets and booking history, and an admin area.</p>
-          <div class="uni-links"><a class="go" href="projects/cinema/">Try it in the browser <span class="ar">→</span></a><a class="link" href="https://millennium-cinema.onrender.com/" target="_blank" rel="noopener">Free 7-day trial ↗</a></div>
+          <div class="uni-links"><a class="go" href="projects/cinema/">Try it in the browser</a><a class="link" href="https://millennium-cinema.onrender.com/" target="_blank" rel="noopener">Free 7-day trial ↗</a></div>
+          </div>
         </div>
       </div>
+      <div class="split demo-strip">
+        <div>
+          <h3>Try it: a self-learning maze agent</h3>
+          <p>A small neural network learns to play a maze in your browser. Watch it train with one, two or three layers, or take the controls and play it yourself.</p>
+        </div>
+        <a class="btn" href="projects/perceptron.html">Watch it run</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="approach">
+    <div class="wrap">
+      <div class="head"><h2>How I work</h2><p><a class="link" href="about.html">More about my background</a></p></div>
+        <ol class="ways">
+          <li><h3>One engineer, schema to release</h3><p>On the fleet platform I owned the database design, the NestJS services, the web dashboard, the mobile apps and the k3s deployment.</p></li>
+          <li><h3>Guarantees live in the database</h3><p>Tenant isolation is enforced by PostgreSQL Row-Level Security, so one missed filter in application code cannot leak another customer's data.</p></li>
+          <li><h3>One source of truth</h3><p>When four fuel calculations disagreed, I replaced them with a single ledger instead of adding a fifth.</p></li>
+          <li><h3>Tested by someone else</h3><p>I write unit and browser tests and ship alongside a QA team, so a release doesn't rest on my own checking.</p></li>
+        </ol>
     </div>
   </section>
 
@@ -170,50 +189,49 @@
     <div class="wrap">
       <div class="head">
         <div>
-          <p class="place">03 · Off the edge</p>
-          <h2>What I build with, layer by layer</h2>
+          <h2>Skills</h2>
           <p class="lede sm">Every layer of a production system, with something I shipped on each one.</p>
         </div>
       </div>
-      <ol class="layers glass">
+      <ol class="layers">
         <li class="layer">
-          <div class="lname"><span>L1</span><h3>Web interface</h3></div>
+          <h3>Web interface</h3>
           <p>Operations dashboards with live maps, an organisation switcher and per-tenant branding.</p>
           <ul class="tags"><li class="core">TypeScript</li><li class="core">React</li><li>Next.js</li><li>Tailwind CSS</li><li>MUI</li><li>MapLibre GL</li></ul>
         </li>
         <li class="layer">
-          <div class="lname"><span>L2</span><h3>Mobile</h3></div>
+          <h3>Mobile</h3>
           <p>Driver, Manager and Delegate apps with turn-by-turn navigation, push-to-talk and in-app updates.</p>
           <ul class="tags"><li class="core">React Native</li><li>Expo</li><li>Android</li></ul>
         </li>
         <li class="layer">
-          <div class="lname"><span>L3</span><h3>Services &amp; APIs</h3></div>
+          <h3>Services &amp; APIs</h3>
           <p>Moved backends from Supabase edge functions to NestJS services with REST and WebSocket APIs.</p>
           <ul class="tags"><li class="core">NestJS</li><li class="core">Node.js</li><li>C# / .NET 8</li><li>Spring Boot</li><li>WebSockets</li></ul>
         </li>
         <li class="layer">
-          <div class="lname"><span>L4</span><h3>Real-time &amp; telematics</h3></div>
+          <h3>Real-time &amp; telematics</h3>
           <p>A fuel-control engine for CAN-bus sensors: calibration, refuel detection and drain detection.</p>
           <ul class="tags"><li class="core">Traccar</li><li>Teltonika</li><li>Queclink</li><li>Kafka</li><li>SIP / WebRTC</li></ul>
         </li>
         <li class="layer">
-          <div class="lname"><span>L5</span><h3>Data</h3></div>
+          <h3>Data</h3>
           <p>Tenant isolation by Row-Level Security, time-series telemetry and conflict-safe offline sync.</p>
           <ul class="tags"><li class="core">PostgreSQL</li><li>TimescaleDB</li><li>ClickHouse</li><li>SQLite</li><li>MySQL</li></ul>
         </li>
         <li class="layer">
-          <div class="lname"><span>L6</span><h3>Delivery &amp; operations</h3></div>
+          <h3>Delivery &amp; operations</h3>
           <p>Signed release pipelines and k3s deployments on self-hosted Linux servers.</p>
           <ul class="tags"><li class="core">Docker</li><li class="core">K3s</li><li>Jenkins</li><li>GitHub Actions</li><li>Nginx</li><li>Linux</li></ul>
         </li>
         <li class="layer">
-          <div class="lname"><span>L7</span><h3>Quality</h3></div>
+          <h3>Quality</h3>
           <p>Unit and browser tests written with the feature, working alongside a QA team.</p>
           <ul class="tags"><li class="core">Vitest</li><li>Playwright</li><li>JUnit</li><li>Selenium</li></ul>
         </li>
       </ol>
       <p class="legend"><i></i>Highlighted tools are the ones I use most</p>
-      <div class="split" style="margin-top:16px">
+      <div class="split">
         <div>
           <h3>Open source &amp; GitHub</h3>
           <p>Public repositories include a role-based banking app with automated unit and browser tests, and a Pac-Man agent driven by a perceptron model.</p>
@@ -226,17 +244,16 @@
   <section class="chapter last" id="contact">
     <div class="wrap">
       <div class="glass panel">
-        <p class="place">04 · Over the city</p>
         <h2>Let's talk about what you're building</h2>
-        <p class="muted" style="margin-top:10px">I'm available for full-time and contract engineering roles, on site in Addis Ababa or remote worldwide.</p>
-        <div class="email" style="margin-top:24px">
-          <code>henyize@outlook.com</code>
-          <button class="btn primary" type="button" data-copy="henyize@outlook.com">Copy email</button>
+        <p class="muted">I'm available for full-time and contract engineering roles, on site in Addis Ababa or remote worldwide.</p>
+        <div class="email">
+          <a class="btn primary" href="mailto:henyize@outlook.com">henyize@outlook.com</a>
+          <button class="btn" type="button" data-copy="henyize@outlook.com">Copy email</button>
         </div>
-        <div class="links" style="margin-top:16px">
+        <div class="links">
           <a class="btn" href="https://github.com/hena1ok" target="_blank" rel="noopener">GitHub ↗</a>
           <a class="btn" href="https://www.linkedin.com/in/henok-yizelkal" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a class="btn" href="about.html">About &amp; CV</a>
+          <a class="btn" href="Henok-Yizelkal-CV.pdf" download>Download CV</a>
         </div>
       </div>
     </div>
@@ -244,7 +261,6 @@
 
 </main>
 
-<div class="hud"><i></i><span id="place">In the forest</span></div>
 
 <footer>
   <div class="wrap">
@@ -258,8 +274,6 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="scene.js"></script>
 <script src="script.js"></script>
 <script data-goatcounter="https://hena.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
